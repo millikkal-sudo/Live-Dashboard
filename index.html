@@ -39,7 +39,8 @@ main{position:relative;min-height:0}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s,transform .6s,visibility 0s .6s}
 .scene.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s,transform .6s}
 .scene-title{display:flex;align-items:baseline;gap:24px;margin-bottom:28px}
-.scene-title .disp{font-size:88px}
+.scene-title .disp{font-size:84px;white-space:nowrap}
+.scene-title .sub{min-width:0}
 .scene-title .sub{font-size:34px;color:var(--muted);font-weight:700}
 
 .headline{background:var(--mustard);color:var(--ink);border-radius:28px;padding:20px 44px;transform:rotate(-1deg);
@@ -140,6 +141,17 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;b
 .fs{all:unset;cursor:pointer;font-weight:800;font-size:22px;color:var(--muted);border:2px solid var(--ink-3);border-radius:12px;padding:6px 14px;margin-left:16px;white-space:nowrap}
 .fs:focus-visible{outline:3px solid var(--sky)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ticker div{padding-left:0}}
+.loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.loading .disp{font-size:80px;color:var(--mustard)}
+.loading .sub{font-size:32px;color:var(--muted);font-weight:700;max-width:60ch}
+.live.off{background:var(--ink-3);color:var(--muted)}
+.live.off i{animation:none;background:var(--muted)}
+.loading[hidden]{display:none}
+.chip.ok{background:#13332a;color:var(--mint)}
+.spark{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.bars14{display:flex;align-items:flex-end;gap:6px;height:90px}
+.bars14 i{flex:1;background:var(--ink-3);border-radius:6px 6px 2px 2px}
+.bars14 i.t{background:var(--mustard)}
 </style>
 </head>
 <body>
@@ -147,7 +159,7 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;b
 <header>
 <div class="logo">
 <div class="disp">WHAT'S <span>COOKING?</span></div>
-<div class="live"><i></i>LIVE</div>
+<div class="live" id="live"><i></i>LIVE</div>
 </div>
 <div class="hdr-right">
 <div class="wave"><small id="waveLbl">NEXT VAN WAVE</small><b id="waveIn">--:--</b></div>
@@ -159,17 +171,20 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;b
 </header>
 
 <main>
-<section class="scene on" data-sec="20" id="s-main">
+<div class="loading" id="loading"><div class="disp">WARMING UP THE KITCHEN…</div><div class="sub" id="loadMsg">Loading today's numbers</div></div>
+
+<section class="scene" data-sec="20" id="s-main">
 <div class="headline"><span id="headline"></span></div>
 <div class="main-grid">
 <div class="card">
 <div class="label">Today so far</div>
 <div class="bigpair">
-<div class="big c"><div class="n" id="nC">0</div><div class="t">Customer complaints</div></div>
-<div class="big e"><div class="n" id="nE">0</div><div class="t">Caught inside</div></div>
+<div class="big c"><div class="n" id="nToday">0</div><div class="t">Complaints today</div></div>
+<div class="big e"><div class="n" id="nRate">0</div><div class="t">Per 1,000 deliveries (yesterday)</div></div>
 </div>
 <div class="chips" id="todayChips"></div>
 <div class="story" id="todayStory"></div>
+<div class="spark" id="spark"></div>
 </div>
 <div style="display:flex;flex-direction:column;gap:24px;min-width:0">
 <div class="card villain" id="villain"></div>
@@ -183,7 +198,7 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;b
 </section>
 
 <section class="scene" data-sec="14" id="s-drama">
-<div class="scene-title"><div class="disp">🚨 YESTERDAY'S DRAMA</div><div class="sub">The top 3. Today we write a better episode.</div></div>
+<div class="scene-title"><div class="disp" id="dramaTitle">🚨 YESTERDAY'S DRAMA</div><div class="sub" id="dramaSub"></div></div>
 <div class="podium" id="podium"></div>
 </section>
 
@@ -192,8 +207,8 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;b
 <div class="flow" id="flow"></div>
 </section>
 
-<section class="scene" data-sec="14" id="s-champ">
-<div class="scene-title"><div class="disp">🏆 KITCHEN CHAMPIONS</div><div class="sub">Fewest errors this week. Big respect.</div></div>
+<section class="scene" data-sec="16" id="s-champ">
+<div class="scene-title"><div class="disp">🏆 CHAMPIONS</div><div class="sub">Fewest complaints, last 7 days. Big respect.</div></div>
 <div class="champ-grid">
 <div class="board" id="board"></div>
 <div class="matches" id="matches"></div>
@@ -208,204 +223,324 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;b
 </div>
 
 <script>
-// ===== EDIT THIS BLOCK EACH SHIFT (sample numbers below — replace with yours) =====
-const DATA = {
-dispatchWaves: ["04:30", "10:00", "16:30", "21:00"],
-// Customer complaints = reached the customer. Errors = caught before leaving the building.
-today:     { complaints: { missing_item: 2, wrong_bag: 1, leak: 1 }, errors: { wrong_label: 3, late_dispatch: 1 } },
-yesterday: { complaints: { missing_item: 4, wrong_bag: 3, leak: 2, hair: 1 }, errors: { wrong_label: 5, late_dispatch: 2 } },
-avg7:      { missing_item: 3.4, wrong_bag: 2.1, leak: 1.6, hair: 0.6, wrong_label: 4.2, late_dispatch: 1.3 },
-// Days in the last 7 that had at least one of this issue (drives the weekly match).
-daysWithIssue7: { missing_item: 6, wrong_bag: 5, leak: 4, hair: 1 },
-streak: { type: "hair", days: 6, best: 11 },
-training: { time: "14:45", place: "Packing area" },   // type is picked automatically from yesterday's #1
-teams: [ // errors this week; lastWeek is used for "most improved"
-{ name: "Cold Kitchen",    errors: 0, lastWeek: 2 },
-{ name: "Packing Line B",  errors: 1, lastWeek: 6 },
-{ name: "Dispatch Zone 2", errors: 1, lastWeek: 1 },
-{ name: "Hot Kitchen",     errors: 2, lastWeek: 3 },
-{ name: "Packing Line A",  errors: 4, lastWeek: 5 },
-],
-shoutouts: [
-"👏 Cold Kitchen: zero errors all week. Legends.",
-"📦 Packing Line B cut errors from 6 to 1. Massive.",
-"🧤 Gloves on, nets on, music on. Let's go.",
-"🌡️ Fridge checks done on time 14 days running.",
-],
-};
-// ===== END OF EDIT BLOCK =====
+const FEED_ID = "1uhscb2tNjGrwlkFN3BfiN7QuonO2LgW_yg1ACQbVrco";
+const REFRESH_MIN = 5;
+const IGNORE_STATUS = /invalid|duplicate/i;
 
-const ISSUES = {
-missing_item:  { emo:"📦", name:"Missing Item",  zero:"ZERO MISSING ITEMS",
-alarm:"📦 SOMETHING WENT MISSING AGAIN!",
-jokes:["Currently missing. Last seen in Packing.","The salad left without saying goodbye.","Customer ordered 3. We delivered a magic trick."],
-drill:["COUNT","TICK","SEAL"], drillName:"The 3-second count" },
-wrong_bag:     { emo:"🎒", name:"Wrong Bag",     zero:"ZERO WRONG BAGS",
-alarm:"🎒 THE WRONG BAG IS BACK!",
-jokes:["Someone's dinner went on an adventure.","Right meal. Wrong house. Very confused customer.","Bag swaps are fun at parties. Not at dispatch."],
-drill:["PACK","CHECK","CONFIRM"], drillName:"Name on bag = name on sheet" },
-hair:          { emo:"🧑‍🍳", name:"Hair",        zero:"ZERO HAIR ESCAPES",
-alarm:"🧑‍🍳 HAIR TRIED TO SNEAK IN!",
-jokes:["Hair tried to join the meal. Not invited.","Nets on. Hair stays home.","Hair has no ticket for this delivery."],
-drill:["NET","BEARD","MIRROR"], drillName:"Mirror check before the line" },
-leak:          { emo:"💦", name:"Leaking Pot",   zero:"ZERO LEAKS",
-alarm:"💦 THE SAUCE TRIED TO ESCAPE!",
-jokes:["The dressing went for a swim.","Sauce wanted freedom. Lid said no. Lid lost.","Our containers are not swimming pools."],
-drill:["LID","PRESS","TILT"], drillName:"The tilt test" },
-wrong_label:   { emo:"🏷️", name:"Wrong Label",   zero:"ZERO WRONG LABELS",
-alarm:"🏷️ THE LABELS ARE LYING!",
-jokes:["The label was confident. The label was wrong.","Said chicken. Was beef. Plot twist.","A label is a promise. Keep it."],
-drill:["PRINT","MATCH","STICK"], drillName:"Match before you stick" },
-late_dispatch: { emo:"🚐", name:"Late Van",      zero:"ZERO LATE VANS",
-alarm:"🚐 THE VAN IS STILL WAITING!",
-jokes:["The van was ready. The meals were fashionably late.","Driver finished a whole podcast in the bay.","Meals love a late entrance. Customers don't."],
-drill:["LOAD","SCAN","GO"], drillName:"Wave-ready 10 minutes early" },
-};
+const THEMES = [
+  { key:"health", re:/poison|sick|allerg|health/, emo:"⚕️", name:"Feeling Unwell", serious:true,
+    jokes:["Every report is taken seriously. Hygiene first, always."],
+    drill:["WASH","TEMP","SEPARATE"], drillName:"Safe food, every plate" },
+  { key:"hair", re:/hair/, emo:"🧑‍🍳", name:"Hair",
+    jokes:["Hair tried to join the meal. Not invited.","Nets on. Hair stays home.","Hair has no ticket for this delivery."],
+    drill:["NET","BEARD","MIRROR"], drillName:"Mirror check before the line" },
+  { key:"insect", re:/insect|\bant\b|worm|\bfly\b|pest/, emo:"🐜", name:"Insect",
+    jokes:["Uninvited guest. Our lids are the bouncers.","Bugs don't have a Calo subscription."],
+    drill:["CLOSE","COVER","CHECK"], drillName:"Nothing open, nothing in" },
+  { key:"foreign", re:/plastic|thread|stem|bone|cling|paper|fib|object|acrylic|alumin|metal|stone|unidentified|cartilage|pit|lens|glove/, emo:"🔍", name:"Foreign Object",
+    jokes:["Only food in the food. Nothing else gets a seat.","Surprise toppings are not on the menu."],
+    drill:["LOOK","REMOVE","REPORT"], drillName:"Eyes on every tray" },
+  { key:"wrongbag", re:/wrong bag|wrong driver|assigned to wrong/, emo:"🎒", name:"Wrong Bag",
+    jokes:["Someone's dinner went on an adventure.","Right meal. Wrong house. Very confused customer."],
+    drill:["PACK","CHECK","CONFIRM"], drillName:"Name on bag = name on sheet" },
+  { key:"missing", re:/missing|not included/, emo:"📦", name:"Missing Item",
+    jokes:["Currently missing. Last seen in Packing.","The snack left without saying goodbye.","Customer ordered 3. We delivered a magic trick."],
+    drill:["COUNT","TICK","SEAL"], drillName:"The 3-second count" },
+  { key:"wrongmeal", re:/wrong meal|wrong portion|extra meal|instruction|not removed|swap/, emo:"🍱", name:"Wrong Meal",
+    jokes:["Ordered chicken. Got a plot twist.","The meal was great. Just not theirs."],
+    drill:["READ","MATCH","PACK"], drillName:"Read the label, match the meal" },
+  { key:"delivery", re:/address|left outside|not delivered|late|early deliver|did not take|double deliver|behavior|permission/, emo:"🚐", name:"Delivery Slip",
+    jokes:["The van was ready. The handover wasn't.","Meals love a road trip. Customers don't."],
+    drill:["PIN","PHOTO","HANDOVER"], drillName:"Right door, right person" },
+  { key:"spill", re:/spill|leak/, emo:"💦", name:"Spill",
+    jokes:["The sauce tried to escape.","The dressing went for a swim."],
+    drill:["LID","PRESS","TILT"], drillName:"The tilt test" },
+  { key:"pack", re:/container|lamination|unsealed|damaged|cutlery|cooler|bag mishandled|packag/, emo:"🥡", name:"Damaged Pack",
+    jokes:["The box had a rough day.","Our packaging should arrive looking proud."],
+    drill:["CHECK","SEAL","STACK"], drillName:"Pack it like it's yours" },
+  { key:"fresh", re:/mold|mould|rotten|expired|smell|sour|wilted|spoil/, emo:"🧊", name:"Freshness",
+    jokes:["Fresh is the deal. Every single day.","First in, first out. No exceptions."],
+    drill:["FIFO","LABEL","CHECK"], drillName:"Oldest first, labelled always" },
+  { key:"cook", re:/undercook|overcook|texture|taste|dry|chewy|burnt|colou?r|presentation|blend|salty|bland|cold|raw|hard|soggy/, emo:"🍳", name:"Cooking Quality",
+    jokes:["Chef's kiss requires a chef's check.","Taste it before they do."],
+    drill:["PROBE","TASTE","LOOK"], drillName:"Probe, taste, look" },
+  { key:"label", re:/label|print/, emo:"🏷️", name:"Label Error",
+    jokes:["The label was confident. The label was wrong.","A label is a promise. Keep it."],
+    drill:["PRINT","MATCH","STICK"], drillName:"Match before you stick" },
+];
+const OTHER = { key:"other", emo:"⚠️", name:"Other", jokes:["Let's fix this one together."], drill:["STOP","CHECK","GO"], drillName:"Quick check" };
+
+const SECTIONS = [
+  { name:"Kitchen", re:/foreign|quality|health/ },
+  { name:"Cold Section", re:/cold/ },
+  { name:"Dispatch & Packing", re:/dispatch|spill/ },
+  { name:"Logistics", re:/logistic/ },
+  { name:"Calo Cafe", re:/cafe/ },
+  { name:"Market", re:/market/ },
+];
 
 const $ = id => document.getElementById(id);
-const daySeed = new Date().getDate();
-const pick = arr => arr[daySeed % arr.length];
-const sumObj = o => Object.values(o).reduce((a,b)=>a+b,0);
-const merge = d => { const m = {}; for (const g of [d.complaints,d.errors]) for (const k in g) m[k]=(m[k]||0)+g[k]; return m; };
-const meta = k => ISSUES[k] || { emo:"⚠️", name:k.replace(/_/g," "), zero:"ZERO "+k.toUpperCase(), alarm:"⚠️ "+k.toUpperCase(), jokes:["Let's fix this one together."], drill:["STOP","CHECK","GO"], drillName:"Quick check" };
+const clean = s => String(s ?? "").replace(/\*[^*]*\*\s*/g, "").replace(/_/g, " ").trim();
+const theme = (type, cat) => { const t = (clean(type) + " " + clean(cat)).toLowerCase(); return THEMES.find(x => x.re.test(t)) || OTHER; };
+const section = cat => { const c = clean(cat).toLowerCase(); const s = SECTIONS.find(x => x.re.test(c)); return s ? s.name : null; };
 const plural = (n,w) => `${n} ${w}${n===1?"":"s"}`;
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const pad = n => String(n).padStart(2,"0");
 
-const today = merge(DATA.today), yday = merge(DATA.yesterday);
-const ranked = Object.entries(yday).sort((a,b)=>b[1]-a[1]);
-const top3 = ranked.slice(0,3).map(([k])=>k);
+function isoDate(s){
+  s = clean(s);
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+  m = s.match(/(\d{1,2})[- ]([A-Za-z]{3})[a-z]*[- ](\d{4})/); if (m && MON[m[2].toLowerCase()]) return `${m[3]}-${pad(MON[m[2].toLowerCase()])}-${pad(m[1])}`;
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${pad(m[1])}-${pad(m[2])}`;
+  return null;
+}
+function dubaiToday(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai"}).format(new Date()); }
+function addDays(iso, n){ const d = new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
 
-function headlines(){
-const h = [];
-const c = sumObj(DATA.today.complaints);
-if (c === 0) h.push("ZERO COMPLAINTS SO FAR. KEEP COOKING 🔥");
-for (const k of top3) if ((today[k]||0) > 0 && (today[k]||0) >= (yday[k]||0)/2) h.push(meta(k).alarm);
-for (const k of top3) if (!today[k]) h.push(`${meta(k).emo} NO ${meta(k).name.toUpperCase()} YET TODAY. NICE.`);
-const s = DATA.streak, sm = meta(s.type);
-h.push(`${s.days} DAYS ${sm.name.toUpperCase()}-FREE. LET'S MAKE IT ${s.days+1} 💪`);
-if (s.best - s.days <= 5) h.push(`${s.best - s.days + 1} MORE DAYS = NEW RECORD 🏆`);
-return h;
+function parseCSV(text){
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ","){ row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && text[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+async function tab(name){
+  const url = `https://docs.google.com/spreadsheets/d/${FEED_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+  const r = await fetch(url); if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return parseCSV(await r.text()).slice(1);
 }
 
-function renderMain(){
-const c = sumObj(DATA.today.complaints), e = sumObj(DATA.today.errors);
-$("nC").textContent = c; $("nE").textContent = e;
-$("todayChips").innerHTML = Object.entries(today).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,4)
-.map(([k,n])=>`<span class="chip">${meta(k).emo} ${meta(k).name}<b>${n}</b></span>`).join("");
-const yc = sumObj(DATA.yesterday.complaints);
-$("todayStory").innerHTML = c < yc
-? `Yesterday ended on ${yc}. We're at ${c}. <em>Keep it below ${yc}.</em>`
-: `Already at yesterday's ${yc}. <em>Every bag from now on counts.</em>`;
+let S = null;
 
-const [vk, vn] = ranked[0], v = meta(vk);
-$("villain").innerHTML = `<div class="label">Yesterday's biggest problem</div>
-<div class="emo">${v.emo}</div><div class="disp">${v.name.toUpperCase()}</div>
-<div class="x">× ${vn}</div><div class="joke">"${pick(v.jokes)}"</div>`;
-
-const s = DATA.streak, sm = meta(s.type);
-$("streak").innerHTML = `<div class="n">${s.days}</div><div class="t">DAYS ${sm.name.toUpperCase()}-FREE ${sm.emo}
-<small>Record: ${s.best} days</small>
-<div class="flames">${Array.from({length:s.best+1},(_,i)=>`<i class="${i<s.days?"f":""}"></i>`).join("")}</div></div>`;
-
-$("missionList").innerHTML = top3.map(k=>{
-const n = today[k]||0, m = meta(k);
-return `<div class="mrow"><div class="emo">${m.emo}</div>
-<div><div class="disp">${m.zero}</div><div class="st"><span class="pill ${n?"warn":"ok"}">${n?"KEEP GOING":"ON TRACK ✓"}</span>${n ? plural(n,"slip")+" today. Reset and refocus." : "Clean so far today"}</div></div></div>`;
-}).join("");
-
-const hs = headlines(); let i = 0; const el = $("headline");
-const show = () => { el.style.opacity = 0; setTimeout(()=>{ el.textContent = hs[i++ % hs.length]; el.style.opacity = 1; }, 350); };
-show(); setInterval(show, 6000);
+function settings(rows){
+  const o = { shoutouts: [] };
+  for (const [k, v] of rows){ if (!k) continue; if (k.trim() === "shoutout") { if (v) o.shoutouts.push(v); } else o[k.trim()] = (v||"").trim(); }
+  o.waves = (o.van_waves || "").split(/[,;\s]+/).filter(w => /^\d{1,2}:\d{2}$/.test(w));
+  return o;
 }
 
-function renderDrama(){
-const medals = ["🥇","🥈","🥉"];
-$("podium").innerHTML = ranked.slice(0,3).map(([k,n],i)=>{
-const m = meta(k);
-return `<div class="pod"><div class="medal">${medals[i]}</div><div class="emo">${m.emo}</div>
-<div class="disp">${m.name.toUpperCase()}</div><div class="x">${n}</div>
-<div class="joke">"${m.jokes[(daySeed+i+1)%m.jokes.length]}"</div></div>`;
-}).join("");
+function model(cRows, dRows, cfg){
+  const kitchen = (cfg.kitchen || "").trim();
+  const list = cRows.map(r => ({ date: isoDate(r[0]), slot: clean(r[1]), cat: clean(r[2]), item: clean(r[3]), type: clean(r[4]), status: clean(r[5]), kitchen: clean(r[6]) }))
+    .filter(c => c.date && !IGNORE_STATUS.test(c.status) && (!kitchen || !c.kitchen || c.kitchen === kitchen))
+    .map(c => ({ ...c, th: theme(c.type, c.cat), sec: section(c.cat) }));
+  const deliveries = {};
+  for (const [d, n] of dRows){ const k = isoDate(d), v = Number(String(n).replace(/[^\d.]/g,"")); if (k && v) deliveries[k] = v; }
+
+  const today = dubaiToday(), yday = addDays(today, -1);
+  const inRange = (c, from, to) => c.date >= from && c.date <= to;
+  const w0 = addDays(today, -6), p0 = addDays(today, -13), p1 = addDays(today, -7);
+  const countBy = (arr, fn) => { const m = new Map(); for (const x of arr){ const k = fn(x); if (k) m.set(k, (m.get(k)||0) + 1); } return m; };
+  const rank = m => [...m.entries()].sort((a,b) => b[1]-a[1]);
+
+  const todayL = list.filter(c => c.date === today);
+  const ydayL = list.filter(c => c.date === yday);
+  const weekL = list.filter(c => inRange(c, w0, today));
+  const prevL = list.filter(c => inRange(c, p0, p1));
+  const thByKey = Object.fromEntries([...THEMES, OTHER].map(t => [t.key, t]));
+
+  const weekThemes = rank(countBy(weekL.filter(c => c.th.key !== "other"), c => c.th.key));
+  const top3 = weekThemes.slice(0,3).map(([k]) => thByKey[k]);
+
+  const daily = []; for (let i = 13; i >= 0; i--){ const d = addDays(today, -i); daily.push({ d, n: list.filter(c => c.date === d).length }); }
+
+  const lastSeen = key => list.filter(c => c.th.key === key).map(c => c.date).sort().pop();
+  const daysSince = key => { const l = lastSeen(key); if (!l) return null; return Math.round((new Date(today) - new Date(l)) / 864e5); };
+  const bestGap = key => { const ds = [...new Set(list.filter(c => c.th.key === key).map(c => c.date))].sort(); let best = 0; for (let i = 1; i < ds.length; i++) best = Math.max(best, Math.round((new Date(ds[i]) - new Date(ds[i-1])) / 864e5) - 1); return best; };
+  const streaks = ["hair","wrongbag","foreign","insect","missing","wrongmeal","spill"].map(k => ({ th: thByKey[k], days: daysSince(k), best: bestGap(k) }))
+    .filter(s => s.days !== null).sort((a,b) => b.days - a.days);
+
+  const secs = SECTIONS.map(s => ({ name: s.name, week: weekL.filter(c => c.sec === s.name).length, prev: prevL.filter(c => c.sec === s.name).length }))
+    .filter(s => s.week + s.prev > 0 || ["Kitchen","Cold Section","Dispatch & Packing","Logistics"].includes(s.name));
+
+  const rate = deliveries[yday] ? (ydayL.length / deliveries[yday] * 1000) : null;
+  const weekDel = Object.entries(deliveries).filter(([d]) => d >= w0 && d <= today).reduce((a,[,n]) => a+n, 0);
+  const weekRate = weekDel ? (weekL.length / weekDel * 1000) : null;
+
+  return { today, yday, list, todayL, ydayL, weekL, prevL, top3, weekThemes, daily, streaks, secs, rate, weekRate, thByKey, cfg,
+    daysWith: key => new Set(weekL.filter(c => c.th.key === key).map(c => c.date)).size,
+    countIn: (arr, key) => arr.filter(c => c.th.key === key).length };
 }
 
-function renderTraining(){
-const k = top3[0], m = meta(k), y = yday[k]||0, t = today[k]||0, a = DATA.avg7[k] ?? y;
-$("trainSub").textContent = `Today at ${DATA.training.time} · ${DATA.training.place} · 5 minutes`;
-const max = Math.max(y,t,a,1), w = v => Math.max(4, v/max*100);
-const better = t < y;
-$("flow").innerHTML = `
-<div class="step p"><div class="label">1 · The problem</div><div class="emo">${m.emo}</div>
-<div class="disp">${m.name.toUpperCase()}S ARE UP</div>
-<div class="story">${k in DATA.yesterday.complaints
-? `${y} yesterday. That's ${plural(y,"customer")} who opened the bag and frowned.`
-: `${y} caught inside yesterday. Great catches. Now let's stop them happening.`}</div></div>
-<div class="arrow">→</div>
-<div class="step t"><div class="label">2 · 5-minute mission</div><div class="disp">${m.drillName.toUpperCase()}</div>
-<div class="drill">${m.drill.map((d,i)=>`<div><span>${i+1}</span>${d}</div>`).join("")}</div>
-<div class="when">⏰ ${DATA.training.time} · ${DATA.training.place}</div></div>
-<div class="arrow">→</div>
-<div class="step r"><div class="label">3 · Did we improve?</div>
-<div class="bars">
-<div class="bar"><span>7-day avg</span><div class="track"><div class="fill" style="width:${w(a)}%"></div></div><b>${a}</b></div>
-<div class="bar"><span>Yesterday</span><div class="track"><div class="fill" style="width:${w(y)}%"></div></div><b>${y}</b></div>
-<div class="bar today"><span>Today</span><div class="track"><div class="fill" style="width:${w(t)}%"></div></div><b>${t}</b></div>
-</div>
-<div class="verdict ${better?"":"no"}">${better ? (t===0 ? "YES! ZERO SO FAR 🙌" : `YES! ${y} → ${t} 👏`) : "NOT YET. TODAY'S THE DAY."}</div></div>`;
+const daySeed = new Date().getDate();
+const joke = (th, i=0) => th.jokes[(daySeed + i) % th.jokes.length];
+
+function headlines(m){
+  const h = [];
+  if (!m.todayL.length) h.push("ZERO COMPLAINTS LOGGED TODAY. KEEP COOKING 🔥");
+  if (!m.ydayL.length) h.push("YESTERDAY: ZERO COMPLAINTS. LEGENDS 🏆");
+  for (const th of m.top3) { const n = m.countIn(m.todayL, th.key); if (n) h.push(th.serious ? `${th.emo} ${th.name.toUpperCase()}: HYGIENE FIRST TODAY` : `${th.emo} ${th.name.toUpperCase()} IS BACK. NOT ON OUR WATCH.`); else h.push(`${th.emo} NO ${th.name.toUpperCase()} TODAY. NICE.`); }
+  const s = m.streaks[0]; if (s && s.days > 0) h.push(`${s.days} DAYS ${s.th.name.toUpperCase()}-FREE. LET'S MAKE IT ${s.days+1} 💪`);
+  if (m.weekL.length < m.prevL.length) h.push(`THIS WEEK: ${m.weekL.length} vs ${m.prevL.length} LAST WEEK. WE'RE IMPROVING 📉`);
+  return h;
 }
 
-function renderChamps(){
-const medals = ["🥇","🥈","🥉","⭐","⭐"];
-const sorted = [...DATA.teams].sort((a,b)=>a.errors-b.errors || a.name.localeCompare(b.name)).slice(0,5);
-const improved = [...DATA.teams].sort((a,b)=>(b.lastWeek-b.errors)-(a.lastWeek-a.errors))[0];
-$("board").innerHTML = sorted.map((t,i)=>`<div class="lrow"><div class="m">${medals[i]}</div>
-<div><div class="disp">${t.name.toUpperCase()}</div>${t===improved?`<small>🚀 Most improved: ${t.lastWeek} → ${t.errors}</small>`:""}</div>
-<div class="sc">${t.errors}<small>${t.errors===1?"error":"errors"}</small></div></div>`).join("");
+function renderMain(m){
+  $("nToday").textContent = m.todayL.length;
+  $("nRate").textContent = m.rate === null ? "–" : m.rate.toFixed(1);
+  const chips = [...new Map(m.todayL.map(c => [c.th.key, c.th])).values()].map(th => [th, m.countIn(m.todayL, th.key)]).sort((a,b) => b[1]-a[1]).slice(0,4);
+  $("todayChips").innerHTML = chips.length ? chips.map(([th,n]) => `<span class="chip">${th.emo} ${th.name}<b>${n}</b></span>`).join("") : `<span class="chip ok">✅ Clean so far</span>`;
+  const y = m.ydayL.length;
+  $("todayStory").innerHTML = y ? `Yesterday: ${plural(y,"complaint")}. <em>Today we beat it.</em>` : `Yesterday: zero. <em>Let's do it again.</em>`;
+  const max = Math.max(1, ...m.daily.map(d => d.n));
+  $("spark").innerHTML = `<div class="label" style="font-size:20px">Last 14 days</div><div class="bars14">${m.daily.map((d,i) => `<i class="${i===13?"t":""}" style="height:${Math.max(6, d.n/max*100)}%" title="${d.d}: ${d.n}"></i>`).join("")}</div>`;
 
-$("matches").innerHTML = `<div class="label">⚽ This week's match · days won out of 7</div>` +
-top3.filter(k=>k in DATA.daysWithIssue7).map(k=>{
-const v = DATA.daysWithIssue7[k], kit = 7 - v, m = meta(k);
-const line = kit > v ? "Kitchen is winning. Hold the lead." : kit === v ? "It's a draw. Let's take the lead." : "Let's take the lead back.";
-return `<div class="match"><div class="score"><div class="side">${m.emo} ${m.name.toUpperCase()}</div>
-<div class="num"><span class="v">${v}</span> – <span class="k">${kit}</span></div><div class="side">KITCHEN 👨‍🍳</div></div>
-<div class="line">${line}</div></div>`;
-}).join("");
+  const vt = rank1(m.ydayL) || rank1(m.weekL);
+  const fromY = !!rank1(m.ydayL);
+  $("villain").innerHTML = vt ? `<div class="label">${fromY ? "Yesterday's" : "This week's"} biggest problem</div>
+    <div class="emo">${vt.th.emo}</div><div class="disp">${vt.th.name.toUpperCase()}</div>
+    <div class="x">× ${vt.n}</div><div class="joke">"${joke(vt.th)}"</div>`
+    : `<div class="label">Yesterday's biggest problem</div><div class="emo">🎉</div><div class="disp">NOTHING!</div><div class="joke">"Zero drama. That's how we like it."</div>`;
+
+  const s = m.streaks[0];
+  $("streak").innerHTML = s ? `<div class="n">${s.days}</div><div class="t">DAYS ${s.th.name.toUpperCase()}-FREE ${s.th.emo}
+    <small>${s.days >= s.best ? "New record! 🏆" : `Record: ${s.best} days`}</small>
+    <div class="flames">${Array.from({length: Math.min(14, Math.max(s.best, s.days)+1)},(_,i) => `<i class="${i<s.days?"f":""}"></i>`).join("")}</div></div>` : "";
+
+  $("missionList").innerHTML = (m.top3.length ? m.top3 : [m.thByKey.hair, m.thByKey.missing, m.thByKey.wrongbag]).map(th => {
+    const n = m.countIn(m.todayL, th.key);
+    return `<div class="mrow"><div class="emo">${th.emo}</div>
+      <div><div class="disp">ZERO ${th.name.toUpperCase()}</div><div class="st"><span class="pill ${n?"warn":"ok"}">${n?"KEEP GOING":"ON TRACK ✓"}</span>${n ? plural(n,"slip")+" today. Reset and refocus." : `${m.countIn(m.weekL, th.key)} this week. Clean today.`}</div></div></div>`;
+  }).join("");
+}
+function rank1(arr){ const m = new Map(); for (const c of arr) if (c.th.key !== "other") m.set(c.th.key, { th: c.th, n: (m.get(c.th.key)?.n || 0) + 1 }); return [...m.values()].sort((a,b) => b.n-a.n)[0]; }
+
+function renderDrama(m){
+  const useY = m.ydayL.length >= 2;
+  const src = useY ? m.ydayL : m.weekL;
+  $("dramaTitle").textContent = useY ? "🚨 YESTERDAY'S DRAMA" : "🚨 THIS WEEK'S DRAMA";
+  $("dramaSub").textContent = useY ? "The top 3. Today we write a better episode." : `Yesterday was quiet (${m.ydayL.length}). Here's the week so far.`;
+  const mm = new Map(); for (const c of src){ const e = mm.get(c.th.key) || { th: c.th, n: 0 }; e.n++; mm.set(c.th.key, e); }
+  const top = [...mm.values()].sort((a,b) => b.n-a.n).slice(0,3);
+  const medals = ["🥇","🥈","🥉"];
+  $("podium").innerHTML = top.length ? top.map((e,i) => `<div class="pod"><div class="medal">${medals[i]}</div><div class="emo">${e.th.emo}</div>
+    <div class="disp">${e.th.name.toUpperCase()}</div><div class="x">${e.n}</div><div class="joke">"${joke(e.th, i+1)}"</div></div>`).join("")
+    : `<div class="pod" style="grid-column:1/-1"><div class="emo">🎉</div><div class="disp">NO DRAMA AT ALL</div><div class="joke">"Boring episode. Best episode."</div></div>`;
+}
+
+function renderTraining(m){
+  const th = m.top3[0] || m.thByKey.missing;
+  const week = m.countIn(m.weekL, th.key), prev = m.countIn(m.prevL, th.key), y = m.countIn(m.ydayL, th.key), t = m.countIn(m.todayL, th.key);
+  const cfg = m.cfg;
+  $("trainSub").textContent = `Today at ${cfg.training_time || "—"} · ${cfg.training_place || ""} · 5 minutes`;
+  const max = Math.max(week, prev, 1), w = v => Math.max(4, v/max*100);
+  const better = week < prev;
+  $("flow").innerHTML = `
+    <div class="step p"><div class="label">1 · The problem</div><div class="emo">${th.emo}</div>
+      <div class="disp">${th.name.toUpperCase()} IS OUR #1</div>
+      <div class="story">${plural(week,"complaint")} in 7 days. That's ${plural(week,"customer")} who opened the bag and frowned.</div></div>
+    <div class="arrow">→</div>
+    <div class="step t"><div class="label">2 · 5-minute mission</div><div class="disp">${th.drillName.toUpperCase()}</div>
+      <div class="drill">${th.drill.map((d,i) => `<div><span>${i+1}</span>${d}</div>`).join("")}</div>
+      <div class="when">⏰ ${cfg.training_time || ""} · ${cfg.training_place || ""}</div></div>
+    <div class="arrow">→</div>
+    <div class="step r"><div class="label">3 · Did we improve?</div>
+      <div class="bars">
+        <div class="bar"><span>Last week</span><div class="track"><div class="fill" style="width:${w(prev)}%"></div></div><b>${prev}</b></div>
+        <div class="bar today"><span>This week</span><div class="track"><div class="fill" style="width:${w(week)}%"></div></div><b>${week}</b></div>
+        <div class="bar"><span>Yesterday</span><div class="track"><div class="fill" style="width:${w(y)}%"></div></div><b>${y}</b></div>
+      </div>
+      <div class="verdict ${better?"":"no"}">${better ? `YES! ${prev} → ${week} 👏` : week === prev ? "SAME AS LAST WEEK. PUSH!" : "NOT YET. TODAY'S THE DAY."}</div></div>`;
+}
+
+function renderChamps(m){
+  const sorted = [...m.secs].sort((a,b) => a.week-b.week || a.name.localeCompare(b.name)).slice(0,5);
+  const improved = [...m.secs].filter(s => s.prev > s.week).sort((a,b) => (b.prev-b.week)-(a.prev-a.week))[0];
+  const medals = ["🥇","🥈","🥉","⭐","⭐"];
+  $("board").innerHTML = sorted.map((s,i) => `<div class="lrow"><div class="m">${medals[i]}</div>
+    <div><div class="disp">${s.name.toUpperCase()}</div><small>${s === improved ? `🚀 Most improved: ${s.prev} → ${s.week}` : `Last week: ${s.prev}`}</small></div>
+    <div class="sc">${s.week}<small>${s.week===1?"complaint":"complaints"}</small></div></div>`).join("");
+  const rateLine = m.weekRate !== null ? `<div class="match"><div class="label">📊 Complaints per 1,000 deliveries · 7 days</div><div class="score"><div class="side">THIS WEEK</div><div class="num"><span class="k">${m.weekRate.toFixed(2)}</span></div><div class="side">Lower = better</div></div></div>` : "";
+  $("matches").innerHTML = rateLine + `<div class="label">⚽ This week's match · days won out of 7</div>` +
+    m.top3.slice(0,2).map(th => {
+      const v = m.daysWith(th.key), kit = 7 - v;
+      const line = kit > v ? "Kitchen is winning. Hold the lead." : kit === v ? "It's a draw. Let's take the lead." : "Let's take the lead back.";
+      return `<div class="match"><div class="score"><div class="side">${th.emo} ${th.name.toUpperCase()}</div>
+        <div class="num"><span class="v">${v}</span> – <span class="k">${kit}</span></div><div class="side">KITCHEN 👨‍🍳</div></div><div class="line">${line}</div></div>`;
+    }).join("");
+}
+
+function renderTicker(m){
+  const auto = [];
+  for (const s of m.secs) if (s.week === 0) auto.push(`👏 ${s.name}: zero complaints this week. Legends.`);
+  for (const s of m.secs) if (s.prev > s.week && s.week > 0) auto.push(`📉 ${s.name} down from ${s.prev} to ${s.week} this week.`);
+  const st = m.streaks.find(s => s.days >= 3); if (st) auto.push(`${st.th.emo} ${st.days} days without ${st.th.name.toLowerCase()}. Keep it going.`);
+  $("ticker").textContent = [...auto, ...m.cfg.shoutouts].join("     •     ");
+}
+
+let hlTimer;
+function renderAll(m){
+  renderMain(m); renderDrama(m); renderTraining(m); renderChamps(m); renderTicker(m);
+  const hs = headlines(m); let i = 0; const el = $("headline");
+  clearInterval(hlTimer);
+  const show = () => { el.style.opacity = 0; setTimeout(() => { el.textContent = hs[i++ % hs.length]; el.style.opacity = 1; }, 350); };
+  show(); hlTimer = setInterval(show, 6000);
+}
+
+async function load(){
+  try {
+    const [c, d, s] = await Promise.all([tab("Complaints"), tab("Deliveries"), tab("Settings")]);
+    const cfg = settings(s);
+    if (!c.length) throw new Error("No complaint rows yet. Open the TV Feed sheet and click Allow access.");
+    S = model(c, d, cfg);
+    renderAll(S);
+    $("loading").hidden = true;
+    $("live").classList.remove("off");
+    tickClock();
+    if (!rotating) rotate();
+  } catch (e) {
+    $("live").classList.add("off");
+    if (!S) $("loadMsg").textContent = "Can't reach the data yet: " + e.message;
+  }
 }
 
 function tickClock(){
-const now = new Date(), hh = String(now.getHours()).padStart(2,"0"), mm = String(now.getMinutes()).padStart(2,"0");
-$("clock").textContent = `${hh}:${mm}`;
-$("date").textContent = now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
-const mins = now.getHours()*60 + now.getMinutes();
-const waves = DATA.dispatchWaves.map(w=>{const [h,m]=w.split(":").map(Number);return h*60+m;}).sort((a,b)=>a-b);
-const next = waves.find(w=>w>mins) ?? waves[0]+1440, d = next - mins;
-$("waveLbl").textContent = `NEXT VAN WAVE · ${String(Math.floor(next%1440/60)).padStart(2,"0")}:${String(next%60).padStart(2,"0")}`;
-$("waveIn").textContent = d >= 60 ? `${Math.floor(d/60)}h ${d%60}m` : `${d} MIN`;
+  const now = new Date(), tz = { timeZone: "Asia/Dubai" };
+  const hm = new Intl.DateTimeFormat("en-GB", { ...tz, hour:"2-digit", minute:"2-digit", hour12:false }).format(now);
+  $("clock").textContent = hm;
+  $("date").textContent = now.toLocaleDateString("en-GB", { ...tz, weekday:"long", day:"numeric", month:"short" });
+  const waves = (S?.cfg.waves || []).map(w => { const [h,m] = w.split(":").map(Number); return h*60+m; }).sort((a,b) => a-b);
+  if (!waves.length) { $("waveLbl").textContent = "NEXT VAN WAVE"; $("waveIn").textContent = "--"; return; }
+  const [h, mi] = hm.split(":").map(Number), mins = h*60 + mi;
+  const next = waves.find(w => w > mins) ?? waves[0] + 1440, d = next - mins;
+  $("waveLbl").textContent = `NEXT VAN WAVE · ${pad(Math.floor(next%1440/60))}:${pad(next%60)}`;
+  $("waveIn").textContent = d >= 60 ? `${Math.floor(d/60)}h ${d%60}m` : `${d} MIN`;
 }
 
+let rotating = false;
 function rotate(){
-const scenes = [...document.querySelectorAll(".scene")], dots = $("dots");
-dots.innerHTML = scenes.map((s,i)=>`<button aria-label="Show screen ${i+1}"></button>`).join("") + `<button class="fs" id="fs">⛶ Fullscreen</button>`;
-const btns = [...dots.querySelectorAll("button:not(.fs)")];
-let cur = 0, timer;
-const go = i => {
-cur = (i + scenes.length) % scenes.length;
-scenes.forEach((s,j)=>s.classList.toggle("on", j===cur));
-btns.forEach((b,j)=>b.classList.toggle("on", j===cur));
-clearTimeout(timer); timer = setTimeout(()=>go(cur+1), scenes[cur].dataset.sec*1000);
-};
-btns.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
-addEventListener("keydown", e => { if (e.key==="ArrowRight") go(cur+1); if (e.key==="ArrowLeft") go(cur-1); });
-$("fs").addEventListener("click", () => document.documentElement.requestFullscreen?.().catch(()=>{}));
-go(0);
+  rotating = true;
+  const scenes = [...document.querySelectorAll(".scene")], dots = $("dots");
+  dots.innerHTML = scenes.map((s,i) => `<button aria-label="Show screen ${i+1}"></button>`).join("") + `<button class="fs" id="fs" aria-label="Fullscreen">⛶</button>`;
+  const btns = [...dots.querySelectorAll("button:not(.fs)")];
+  let cur = 0, timer;
+  const go = i => {
+    cur = (i + scenes.length) % scenes.length;
+    scenes.forEach((s,j) => s.classList.toggle("on", j===cur));
+    btns.forEach((b,j) => b.classList.toggle("on", j===cur));
+    clearTimeout(timer); timer = setTimeout(() => go(cur+1), scenes[cur].dataset.sec*1000);
+  };
+  btns.forEach((b,i) => b.addEventListener("click", () => go(i)));
+  addEventListener("keydown", e => { if (e.key==="ArrowRight") go(cur+1); if (e.key==="ArrowLeft") go(cur-1); });
+  $("fs").addEventListener("click", () => document.documentElement.requestFullscreen?.().catch(() => {}));
+  go(0);
 }
 
 function fit(){ $("stage").style.setProperty("--s", Math.min(innerWidth/1920, innerHeight/1080)); }
 
-$("ticker").textContent = DATA.shoutouts.join("     •     ");
-renderMain(); renderDrama(); renderTraining(); renderChamps(); tickClock(); rotate(); fit();
+fit(); tickClock(); load();
 setInterval(tickClock, 15000);
+setInterval(load, REFRESH_MIN * 60000);
+setInterval(() => location.reload(), 6 * 3600000);
 addEventListener("resize", fit);
-navigator.wakeLock?.request("screen").catch(()=>{});
-document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(()=>{}); });
+navigator.wakeLock?.request("screen").catch(() => {});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(() => {}); });
 </script>
 </body>
 </html>

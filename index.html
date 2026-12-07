@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What's Cooking Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<style>
+:root{
+--ink:#101a2b; --ink-2:#18263d; --ink-3:#22334f;
+--cream:#fff4df; --muted:#b9c2d6;
+--tomato:#ff5b3a; --mustard:#ffc53d; --mint:#3edb9b; --sky:#5cb8ff;
+--display:"Bowlby One","Arial Black",Impact,sans-serif;
+--body:"Bricolage Grotesque","Segoe UI",Roboto,Arial,sans-serif;
+color-scheme:dark;
+}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font-family:var(--body)}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));
+background:radial-gradient(1200px 700px at 85% -10%,#1f3456 0,transparent 60%),var(--ink);overflow:hidden;
+display:grid;grid-template-rows:112px 1fr 84px;padding:36px 48px 0;box-sizing:border-box;gap:24px}
+.disp{font-family:var(--display);letter-spacing:.01em;line-height:.95}
+.label{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:26px;color:var(--muted)}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:32px}
+.logo{display:flex;align-items:center;gap:22px}
+.logo .disp{font-size:64px}
+.logo .disp span{color:var(--mustard)}
+.live{display:flex;align-items:center;gap:12px;background:var(--tomato);color:#fff;font-weight:800;font-size:28px;padding:8px 20px;border-radius:999px;letter-spacing:.12em}
+.live i{width:16px;height:16px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hdr-right{display:flex;align-items:center;gap:40px}
+.clock{font-family:var(--display);font-size:64px;font-variant-numeric:tabular-nums}
+.wave{background:var(--ink-3);border-radius:20px;padding:12px 24px;text-align:right}
+.wave b{display:block;font-family:var(--display);font-size:38px;color:var(--sky);font-variant-numeric:tabular-nums}
+.wave small{font-size:22px;color:var(--muted);font-weight:700}
+
+main{position:relative;min-height:0}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s,transform .6s,visibility 0s .6s}
+.scene.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s,transform .6s}
+.scene-title{display:flex;align-items:baseline;gap:24px;margin-bottom:28px}
+.scene-title .disp{font-size:88px}
+.scene-title .sub{font-size:34px;color:var(--muted);font-weight:700}
+
+.headline{background:var(--mustard);color:var(--ink);border-radius:28px;padding:20px 44px;transform:rotate(-1deg);
+font-family:var(--display);font-size:66px;line-height:1;min-height:130px;box-sizing:border-box;display:flex;align-items:center;box-shadow:0 10px 0 #c8941a}
+.headline span{transition:opacity .4s}
+#s-main{display:flex;flex-direction:column;gap:30px}
+.main-grid{display:grid;grid-template-columns:560px 1fr 700px;gap:28px;flex:1;min-height:0}
+.card{background:var(--ink-2);border-radius:28px;padding:28px 32px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.bigpair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.big{border-radius:22px;padding:18px 22px;background:var(--ink-3)}
+.big .n{font-family:var(--display);font-size:100px;line-height:1}
+.big .t{font-weight:800;font-size:26px}
+.big.c .n{color:var(--tomato)} .big.e .n{color:var(--sky)}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{background:var(--ink-3);border-radius:999px;padding:8px 18px;font-size:26px;font-weight:700;white-space:nowrap}
+.chip b{font-family:var(--display);font-weight:400;margin-left:6px}
+.story{font-size:30px;font-weight:700;line-height:1.25}
+.story em{font-style:normal;color:var(--mint)}
+.villain{flex:1;background:linear-gradient(160deg,#3a1a22,var(--ink-2) 70%);text-align:center;justify-content:center;align-items:center}
+.villain{gap:10px}
+.villain .emo{font-size:100px;line-height:1}
+.villain .disp{font-size:50px}
+.villain .x{font-family:var(--display);font-size:46px;color:var(--tomato)}
+.villain .joke{font-size:30px;font-weight:700;color:var(--cream);max-width:20ch}
+.streak{display:flex;align-items:center;gap:24px;background:#13332a}
+.streak{padding-block:20px;flex-direction:row}
+.streak .n{font-family:var(--display);font-size:90px;color:var(--mint);line-height:1}
+.streak .t{font-size:30px;font-weight:800;line-height:1.2}
+.streak .t small{display:block;color:var(--muted);font-size:24px}
+.flames{display:flex;gap:6px;margin-top:8px}
+.flames i{width:22px;height:30px;border-radius:6px;background:var(--ink-3)}
+.flames i.f{background:var(--mint)}
+.mission-list{display:flex;flex-direction:column;gap:16px;flex:1}
+.mrow{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:18px;background:var(--ink-3);border-radius:22px;padding:16px 22px;flex:1}
+.mrow .emo{font-size:58px;text-align:center}
+.mrow .disp{font-size:40px}
+.mrow .st{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:24px;color:var(--muted);font-weight:700}
+.pill{font-weight:800;font-size:24px;padding:10px 18px;border-radius:999px;white-space:nowrap;letter-spacing:.06em}
+.pill.ok{background:var(--mint);color:var(--ink)} .pill.warn{background:var(--mustard);color:var(--ink)}
+
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;align-items:end;height:calc(100% - 150px)}
+.pod{background:var(--ink-2);border-radius:32px;padding:36px;display:flex;flex-direction:column;gap:18px;text-align:center;align-items:center}
+.pod:nth-child(1){height:100%;background:linear-gradient(180deg,#4a1d1d,var(--ink-2))}
+.pod:nth-child(2){height:88%} .pod:nth-child(3){height:78%}
+.pod .medal{font-size:90px;line-height:1}
+.pod .emo{font-size:130px;line-height:1}
+.pod .disp{font-size:58px}
+.pod .x{font-family:var(--display);font-size:110px;color:var(--tomato);line-height:1}
+.pod .joke{font-size:36px;font-weight:700;line-height:1.2;max-width:18ch}
+
+.flow{display:grid;grid-template-columns:1fr 90px 1.2fr 90px 1fr;align-items:stretch;height:calc(100% - 150px)}
+.arrow{display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:80px;color:var(--mustard)}
+.step{border-radius:32px;padding:36px;display:flex;flex-direction:column;gap:20px}
+.step .label{color:inherit;opacity:.75}
+.step.p{background:#3a1a22} .step.t{background:var(--mustard);color:var(--ink)} .step.r{background:#13332a}
+.step .emo{font-size:120px;line-height:1}
+.step .disp{font-size:56px}
+.drill{display:flex;flex-direction:column;gap:14px}
+.drill div{font-family:var(--display);font-size:64px;display:flex;align-items:center;gap:20px}
+.drill div span{width:70px;height:70px;border-radius:50%;background:var(--ink);color:var(--mustard);display:grid;place-items:center;font-size:38px;flex:none}
+.when{font-size:32px;font-weight:800;margin-top:auto}
+.bars{display:flex;flex-direction:column;gap:16px}
+.bar{display:grid;grid-template-columns:180px 1fr 70px;align-items:center;gap:14px;font-size:28px;font-weight:800}
+.bar .track{height:40px;background:#0c2119;border-radius:12px;overflow:hidden}
+.bar .fill{height:100%;border-radius:12px;background:var(--muted)}
+.bar.today .fill{background:var(--mint)}
+.bar b{font-family:var(--display);font-weight:400;font-size:40px;text-align:right}
+.verdict{font-family:var(--display);font-size:52px;color:var(--mint);margin-top:auto}
+.verdict.no{color:var(--mustard)}
+
+.champ-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;height:calc(100% - 150px)}
+.board{display:flex;flex-direction:column;gap:16px}
+.lrow{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:20px;background:var(--ink-2);border-radius:24px;padding:18px 28px}
+.lrow:first-child{background:linear-gradient(90deg,#4a3a10,var(--ink-2));}
+.lrow .m{font-size:70px;text-align:center}
+.lrow .disp{font-size:46px}
+.lrow small{display:block;font-size:24px;color:var(--muted);font-weight:700;margin-top:4px}
+.lrow .sc{font-family:var(--display);font-size:56px;color:var(--mint);text-align:right}
+.lrow .sc small{text-align:right}
+.matches{display:flex;flex-direction:column;gap:20px}
+.match{background:var(--ink-2);border-radius:28px;padding:22px 30px}
+.match .label{font-size:22px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;margin:8px 0 6px}
+.score .side{font-weight:800;font-size:32px}
+.score .side:last-child{text-align:right}
+.score .num{font-family:var(--display);font-size:84px;font-variant-numeric:tabular-nums}
+.score .num .k{color:var(--mint)} .score .num .v{color:var(--tomato)}
+.match .line{font-size:28px;font-weight:700;color:var(--mustard)}
+
+footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;border-top:3px solid var(--ink-3);margin:0 -48px;padding:0 48px}
+.ticker{min-width:0;overflow:hidden;white-space:nowrap;font-size:32px;font-weight:800;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.dots{display:flex;gap:12px;align-items:center}
+.dots button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;background:var(--ink-3)}
+.dots button.on{background:var(--mustard);width:54px;border-radius:9px}
+.dots button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.fs{all:unset;cursor:pointer;font-weight:800;font-size:22px;color:var(--muted);border:2px solid var(--ink-3);border-radius:12px;padding:6px 14px;margin-left:16px;white-space:nowrap}
+.fs:focus-visible{outline:3px solid var(--sky)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ticker div{padding-left:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+<header>
+<div class="logo">
+<div class="disp">WHAT'S <span>COOKING?</span></div>
+<div class="live"><i></i>LIVE</div>
+</div>
+<div class="hdr-right">
+<div class="wave"><small id="waveLbl">NEXT VAN WAVE</small><b id="waveIn">--:--</b></div>
+<div>
+<div class="clock" id="clock">--:--</div>
+<div class="label" id="date" style="font-size:22px"></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="scene on" data-sec="20" id="s-main">
+<div class="headline"><span id="headline"></span></div>
+<div class="main-grid">
+<div class="card">
+<div class="label">Today so far</div>
+<div class="bigpair">
+<div class="big c"><div class="n" id="nC">0</div><div class="t">Customer complaints</div></div>
+<div class="big e"><div class="n" id="nE">0</div><div class="t">Caught inside</div></div>
+</div>
+<div class="chips" id="todayChips"></div>
+<div class="story" id="todayStory"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:24px;min-width:0">
+<div class="card villain" id="villain"></div>
+<div class="card streak" id="streak"></div>
+</div>
+<div class="card">
+<div class="label">🎯 Today's mission</div>
+<div class="mission-list" id="missionList"></div>
+</div>
+</div>
+</section>
+
+<section class="scene" data-sec="14" id="s-drama">
+<div class="scene-title"><div class="disp">🚨 YESTERDAY'S DRAMA</div><div class="sub">The top 3. Today we write a better episode.</div></div>
+<div class="podium" id="podium"></div>
+</section>
+
+<section class="scene" data-sec="16" id="s-train">
+<div class="scene-title"><div class="disp">🧠 WHY THIS TRAINING?</div><div class="sub" id="trainSub"></div></div>
+<div class="flow" id="flow"></div>
+</section>
+
+<section class="scene" data-sec="14" id="s-champ">
+<div class="scene-title"><div class="disp">🏆 KITCHEN CHAMPIONS</div><div class="sub">Fewest errors this week. Big respect.</div></div>
+<div class="champ-grid">
+<div class="board" id="board"></div>
+<div class="matches" id="matches"></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="ticker"><div id="ticker"></div></div>
+<div class="dots" id="dots"></div>
+</footer>
+</div>
+
+<script>
+// ===== EDIT THIS BLOCK EACH SHIFT (sample numbers below — replace with yours) =====
+const DATA = {
+dispatchWaves: ["04:30", "10:00", "16:30", "21:00"],
+// Customer complaints = reached the customer. Errors = caught before leaving the building.
+today:     { complaints: { missing_item: 2, wrong_bag: 1, leak: 1 }, errors: { wrong_label: 3, late_dispatch: 1 } },
+yesterday: { complaints: { missing_item: 4, wrong_bag: 3, leak: 2, hair: 1 }, errors: { wrong_label: 5, late_dispatch: 2 } },
+avg7:      { missing_item: 3.4, wrong_bag: 2.1, leak: 1.6, hair: 0.6, wrong_label: 4.2, late_dispatch: 1.3 },
+// Days in the last 7 that had at least one of this issue (drives the weekly match).
+daysWithIssue7: { missing_item: 6, wrong_bag: 5, leak: 4, hair: 1 },
+streak: { type: "hair", days: 6, best: 11 },
+training: { time: "14:45", place: "Packing area" },   // type is picked automatically from yesterday's #1
+teams: [ // errors this week; lastWeek is used for "most improved"
+{ name: "Cold Kitchen",    errors: 0, lastWeek: 2 },
+{ name: "Packing Line B",  errors: 1, lastWeek: 6 },
+{ name: "Dispatch Zone 2", errors: 1, lastWeek: 1 },
+{ name: "Hot Kitchen",     errors: 2, lastWeek: 3 },
+{ name: "Packing Line A",  errors: 4, lastWeek: 5 },
+],
+shoutouts: [
+"👏 Cold Kitchen: zero errors all week. Legends.",
+"📦 Packing Line B cut errors from 6 to 1. Massive.",
+"🧤 Gloves on, nets on, music on. Let's go.",
+"🌡️ Fridge checks done on time 14 days running.",
+],
+};
+// ===== END OF EDIT BLOCK =====
+
+const ISSUES = {
+missing_item:  { emo:"📦", name:"Missing Item",  zero:"ZERO MISSING ITEMS",
+alarm:"📦 SOMETHING WENT MISSING AGAIN!",
+jokes:["Currently missing. Last seen in Packing.","The salad left without saying goodbye.","Customer ordered 3. We delivered a magic trick."],
+drill:["COUNT","TICK","SEAL"], drillName:"The 3-second count" },
+wrong_bag:     { emo:"🎒", name:"Wrong Bag",     zero:"ZERO WRONG BAGS",
+alarm:"🎒 THE WRONG BAG IS BACK!",
+jokes:["Someone's dinner went on an adventure.","Right meal. Wrong house. Very confused customer.","Bag swaps are fun at parties. Not at dispatch."],
+drill:["PACK","CHECK","CONFIRM"], drillName:"Name on bag = name on sheet" },
+hair:          { emo:"🧑‍🍳", name:"Hair",        zero:"ZERO HAIR ESCAPES",
+alarm:"🧑‍🍳 HAIR TRIED TO SNEAK IN!",
+jokes:["Hair tried to join the meal. Not invited.","Nets on. Hair stays home.","Hair has no ticket for this delivery."],
+drill:["NET","BEARD","MIRROR"], drillName:"Mirror check before the line" },
+leak:          { emo:"💦", name:"Leaking Pot",   zero:"ZERO LEAKS",
+alarm:"💦 THE SAUCE TRIED TO ESCAPE!",
+jokes:["The dressing went for a swim.","Sauce wanted freedom. Lid said no. Lid lost.","Our containers are not swimming pools."],
+drill:["LID","PRESS","TILT"], drillName:"The tilt test" },
+wrong_label:   { emo:"🏷️", name:"Wrong Label",   zero:"ZERO WRONG LABELS",
+alarm:"🏷️ THE LABELS ARE LYING!",
+jokes:["The label was confident. The label was wrong.","Said chicken. Was beef. Plot twist.","A label is a promise. Keep it."],
+drill:["PRINT","MATCH","STICK"], drillName:"Match before you stick" },
+late_dispatch: { emo:"🚐", name:"Late Van",      zero:"ZERO LATE VANS",
+alarm:"🚐 THE VAN IS STILL WAITING!",
+jokes:["The van was ready. The meals were fashionably late.","Driver finished a whole podcast in the bay.","Meals love a late entrance. Customers don't."],
+drill:["LOAD","SCAN","GO"], drillName:"Wave-ready 10 minutes early" },
+};
+
+const $ = id => document.getElementById(id);
+const daySeed = new Date().getDate();
+const pick = arr => arr[daySeed % arr.length];
+const sumObj = o => Object.values(o).reduce((a,b)=>a+b,0);
+const merge = d => { const m = {}; for (const g of [d.complaints,d.errors]) for (const k in g) m[k]=(m[k]||0)+g[k]; return m; };
+const meta = k => ISSUES[k] || { emo:"⚠️", name:k.replace(/_/g," "), zero:"ZERO "+k.toUpperCase(), alarm:"⚠️ "+k.toUpperCase(), jokes:["Let's fix this one together."], drill:["STOP","CHECK","GO"], drillName:"Quick check" };
+const plural = (n,w) => `${n} ${w}${n===1?"":"s"}`;
+
+const today = merge(DATA.today), yday = merge(DATA.yesterday);
+const ranked = Object.entries(yday).sort((a,b)=>b[1]-a[1]);
+const top3 = ranked.slice(0,3).map(([k])=>k);
+
+function headlines(){
+const h = [];
+const c = sumObj(DATA.today.complaints);
+if (c === 0) h.push("ZERO COMPLAINTS SO FAR. KEEP COOKING 🔥");
+for (const k of top3) if ((today[k]||0) > 0 && (today[k]||0) >= (yday[k]||0)/2) h.push(meta(k).alarm);
+for (const k of top3) if (!today[k]) h.push(`${meta(k).emo} NO ${meta(k).name.toUpperCase()} YET TODAY. NICE.`);
+const s = DATA.streak, sm = meta(s.type);
+h.push(`${s.days} DAYS ${sm.name.toUpperCase()}-FREE. LET'S MAKE IT ${s.days+1} 💪`);
+if (s.best - s.days <= 5) h.push(`${s.best - s.days + 1} MORE DAYS = NEW RECORD 🏆`);
+return h;
+}
+
+function renderMain(){
+const c = sumObj(DATA.today.complaints), e = sumObj(DATA.today.errors);
+$("nC").textContent = c; $("nE").textContent = e;
+$("todayChips").innerHTML = Object.entries(today).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,4)
+.map(([k,n])=>`<span class="chip">${meta(k).emo} ${meta(k).name}<b>${n}</b></span>`).join("");
+const yc = sumObj(DATA.yesterday.complaints);
+$("todayStory").innerHTML = c < yc
+? `Yesterday ended on ${yc}. We're at ${c}. <em>Keep it below ${yc}.</em>`
+: `Already at yesterday's ${yc}. <em>Every bag from now on counts.</em>`;
+
+const [vk, vn] = ranked[0], v = meta(vk);
+$("villain").innerHTML = `<div class="label">Yesterday's biggest problem</div>
+<div class="emo">${v.emo}</div><div class="disp">${v.name.toUpperCase()}</div>
+<div class="x">× ${vn}</div><div class="joke">"${pick(v.jokes)}"</div>`;
+
+const s = DATA.streak, sm = meta(s.type);
+$("streak").innerHTML = `<div class="n">${s.days}</div><div class="t">DAYS ${sm.name.toUpperCase()}-FREE ${sm.emo}
+<small>Record: ${s.best} days</small>
+<div class="flames">${Array.from({length:s.best+1},(_,i)=>`<i class="${i<s.days?"f":""}"></i>`).join("")}</div></div>`;
+
+$("missionList").innerHTML = top3.map(k=>{
+const n = today[k]||0, m = meta(k);
+return `<div class="mrow"><div class="emo">${m.emo}</div>
+<div><div class="disp">${m.zero}</div><div class="st"><span class="pill ${n?"warn":"ok"}">${n?"KEEP GOING":"ON TRACK ✓"}</span>${n ? plural(n,"slip")+" today. Reset and refocus." : "Clean so far today"}</div></div></div>`;
+}).join("");
+
+const hs = headlines(); let i = 0; const el = $("headline");
+const show = () => { el.style.opacity = 0; setTimeout(()=>{ el.textContent = hs[i++ % hs.length]; el.style.opacity = 1; }, 350); };
+show(); setInterval(show, 6000);
+}
+
+function renderDrama(){
+const medals = ["🥇","🥈","🥉"];
+$("podium").innerHTML = ranked.slice(0,3).map(([k,n],i)=>{
+const m = meta(k);
+return `<div class="pod"><div class="medal">${medals[i]}</div><div class="emo">${m.emo}</div>
+<div class="disp">${m.name.toUpperCase()}</div><div class="x">${n}</div>
+<div class="joke">"${m.jokes[(daySeed+i+1)%m.jokes.length]}"</div></div>`;
+}).join("");
+}
+
+function renderTraining(){
+const k = top3[0], m = meta(k), y = yday[k]||0, t = today[k]||0, a = DATA.avg7[k] ?? y;
+$("trainSub").textContent = `Today at ${DATA.training.time} · ${DATA.training.place} · 5 minutes`;
+const max = Math.max(y,t,a,1), w = v => Math.max(4, v/max*100);
+const better = t < y;
+$("flow").innerHTML = `
+<div class="step p"><div class="label">1 · The problem</div><div class="emo">${m.emo}</div>
+<div class="disp">${m.name.toUpperCase()}S ARE UP</div>
+<div class="story">${k in DATA.yesterday.complaints
+? `${y} yesterday. That's ${plural(y,"customer")} who opened the bag and frowned.`
+: `${y} caught inside yesterday. Great catches. Now let's stop them happening.`}</div></div>
+<div class="arrow">→</div>
+<div class="step t"><div class="label">2 · 5-minute mission</div><div class="disp">${m.drillName.toUpperCase()}</div>
+<div class="drill">${m.drill.map((d,i)=>`<div><span>${i+1}</span>${d}</div>`).join("")}</div>
+<div class="when">⏰ ${DATA.training.time} · ${DATA.training.place}</div></div>
+<div class="arrow">→</div>
+<div class="step r"><div class="label">3 · Did we improve?</div>
+<div class="bars">
+<div class="bar"><span>7-day avg</span><div class="track"><div class="fill" style="width:${w(a)}%"></div></div><b>${a}</b></div>
+<div class="bar"><span>Yesterday</span><div class="track"><div class="fill" style="width:${w(y)}%"></div></div><b>${y}</b></div>
+<div class="bar today"><span>Today</span><div class="track"><div class="fill" style="width:${w(t)}%"></div></div><b>${t}</b></div>
+</div>
+<div class="verdict ${better?"":"no"}">${better ? (t===0 ? "YES! ZERO SO FAR 🙌" : `YES! ${y} → ${t} 👏`) : "NOT YET. TODAY'S THE DAY."}</div></div>`;
+}
+
+function renderChamps(){
+const medals = ["🥇","🥈","🥉","⭐","⭐"];
+const sorted = [...DATA.teams].sort((a,b)=>a.errors-b.errors || a.name.localeCompare(b.name)).slice(0,5);
+const improved = [...DATA.teams].sort((a,b)=>(b.lastWeek-b.errors)-(a.lastWeek-a.errors))[0];
+$("board").innerHTML = sorted.map((t,i)=>`<div class="lrow"><div class="m">${medals[i]}</div>
+<div><div class="disp">${t.name.toUpperCase()}</div>${t===improved?`<small>🚀 Most improved: ${t.lastWeek} → ${t.errors}</small>`:""}</div>
+<div class="sc">${t.errors}<small>${t.errors===1?"error":"errors"}</small></div></div>`).join("");
+
+$("matches").innerHTML = `<div class="label">⚽ This week's match · days won out of 7</div>` +
+top3.filter(k=>k in DATA.daysWithIssue7).map(k=>{
+const v = DATA.daysWithIssue7[k], kit = 7 - v, m = meta(k);
+const line = kit > v ? "Kitchen is winning. Hold the lead." : kit === v ? "It's a draw. Let's take the lead." : "Let's take the lead back.";
+return `<div class="match"><div class="score"><div class="side">${m.emo} ${m.name.toUpperCase()}</div>
+<div class="num"><span class="v">${v}</span> – <span class="k">${kit}</span></div><div class="side">KITCHEN 👨‍🍳</div></div>
+<div class="line">${line}</div></div>`;
+}).join("");
+}
+
+function tickClock(){
+const now = new Date(), hh = String(now.getHours()).padStart(2,"0"), mm = String(now.getMinutes()).padStart(2,"0");
+$("clock").textContent = `${hh}:${mm}`;
+$("date").textContent = now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+const mins = now.getHours()*60 + now.getMinutes();
+const waves = DATA.dispatchWaves.map(w=>{const [h,m]=w.split(":").map(Number);return h*60+m;}).sort((a,b)=>a-b);
+const next = waves.find(w=>w>mins) ?? waves[0]+1440, d = next - mins;
+$("waveLbl").textContent = `NEXT VAN WAVE · ${String(Math.floor(next%1440/60)).padStart(2,"0")}:${String(next%60).padStart(2,"0")}`;
+$("waveIn").textContent = d >= 60 ? `${Math.floor(d/60)}h ${d%60}m` : `${d} MIN`;
+}
+
+function rotate(){
+const scenes = [...document.querySelectorAll(".scene")], dots = $("dots");
+dots.innerHTML = scenes.map((s,i)=>`<button aria-label="Show screen ${i+1}"></button>`).join("") + `<button class="fs" id="fs">⛶ Fullscreen</button>`;
+const btns = [...dots.querySelectorAll("button:not(.fs)")];
+let cur = 0, timer;
+const go = i => {
+cur = (i + scenes.length) % scenes.length;
+scenes.forEach((s,j)=>s.classList.toggle("on", j===cur));
+btns.forEach((b,j)=>b.classList.toggle("on", j===cur));
+clearTimeout(timer); timer = setTimeout(()=>go(cur+1), scenes[cur].dataset.sec*1000);
+};
+btns.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
+addEventListener("keydown", e => { if (e.key==="ArrowRight") go(cur+1); if (e.key==="ArrowLeft") go(cur-1); });
+$("fs").addEventListener("click", () => document.documentElement.requestFullscreen?.().catch(()=>{}));
+go(0);
+}
+
+function fit(){ $("stage").style.setProperty("--s", Math.min(innerWidth/1920, innerHeight/1080)); }
+
+$("ticker").textContent = DATA.shoutouts.join("     •     ");
+renderMain(); renderDrama(); renderTraining(); renderChamps(); tickClock(); rotate(); fit();
+setInterval(tickClock, 15000);
+addEventListener("resize", fit);
+navigator.wakeLock?.request("screen").catch(()=>{});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(()=>{}); });
+</script>
+</body>
+</html>

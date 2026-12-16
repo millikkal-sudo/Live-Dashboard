@@ -141,7 +141,7 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 </section>
 
 <section class="scene" data-sec="16" id="s3">
-<div class="stitle"><div class="disp">😋 FOOD HAPPINESS</div><div class="sub" id="fhsSub"></div></div>
+<div class="stitle"><div class="disp">😋 FOOD HAPPINESS SCORE</div><div class="sub" id="fhsSub"></div></div>
 <div class="fgrid">
 <div class="panel"><div class="label">FHS per day · last 14 days · target line 65%</div><div class="chart" id="chart"></div><div class="need" id="need"></div></div>
 <div class="mission" id="mission"></div>
@@ -160,6 +160,7 @@ const FEED_ID = "1uhscb2tNjGrwlkFN3BfiN7QuonO2LgW_yg1ACQbVrco";
 const REFRESH_MIN = 5;
 const FHS_TARGET = 65;
 const OVERALL_TARGET = 25;
+const pct = (per100k, d = 4) => per100k ? (per100k / 1000).toFixed(d) : "0";
 
 const CATS = [
   { key:"quality",  name:"Quality",         emoji:"🍳", per:"meals",      target:3, cols:["quality","health","cold"], lead:"jaspal", hint:"Taste, cooking, freshness",
@@ -184,8 +185,8 @@ const LEVELS = [
   { max:0.5,      cls:"s-ok",   emo:"😎", mood:"Chilling. Way under",      kuldeep:"Kuldeep is smiling (rare footage)",   k:0 },
   { max:0.9,      cls:"s-ok",   emo:"🙂", mood:"Under control",            kuldeep:"Kuldeep nods. Respect.",              k:1 },
   { max:1.0,      cls:"s-warn", emo:"😬", mood:"Walking on thin ice",      kuldeep:"Kuldeep is watching… closely",        k:2 },
-  { max:1.5,      cls:"s-over", emo:"😰", mood:"Over budget!",             kuldeep:"Kuldeep is typing…",                  k:3 },
-  { max:Infinity, cls:"s-fire", emo:"🔥", mood:"House on fire!",           kuldeep:"Kuldeep is calling you NOW 📞",        k:4 },
+  { max:1.5,      cls:"s-over", emo:"🚨", mood:"Over target!",             kuldeep:"Kuldeep is typing…",                  k:3 },
+  { max:Infinity, cls:"s-fire", emo:"🚨", mood:"ALARM! Way over target",           kuldeep:"Kuldeep is calling you NOW 📞",        k:4 },
 ];
 const KSCALE = ["😇","🙂","😐","😤","🤬"];
 const level = ratio => LEVELS.find(l => ratio <= l.max);
@@ -237,15 +238,13 @@ function model(daily, fhs, cfg){
   const rows = daily.map(r => ({ ...r, date: isoDate(r.date) })).filter(r => r.date && r.date.startsWith(month) && r.date < today && num(r.meals) > 0);
   const meals = rows.reduce((a,r) => a + num(r.meals), 0);
   const dels = rows.reduce((a,r) => a + num(r.deliveries), 0);
-  const daysWithData = rows.length || 1;
-  const projMeals = meals / daysWithData * daysInMonth, projDels = dels / daysWithData * daysInMonth;
 
   const cats = CATS.map(c => {
     const count = rows.reduce((a,r) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0);
     const base = c.per === "meals" ? meals : dels;
     const rate = base ? count / base * 100000 : 0;
     const allowedSoFar = c.target * base / 100000;
-    const lives = Math.max(1, Math.round(c.target * (c.per === "meals" ? projMeals : projDels) / 100000));
+    const lives = Math.max(1, Math.round(allowedSoFar));
     const ratio = allowedSoFar ? count / allowedSoFar : 0;
     return { ...c, count, rate, allowedSoFar, lives, ratio, lv: level(ratio) };
   });
@@ -291,20 +290,20 @@ function render(m){
   const fl = fhsLevel(m.fhsMtd);
   $("heroFhs").className = "hero " + fl.cls;
   $("heroFhs").innerHTML = `<div class="emo">${fl.emo}</div>
-    <div><div class="label">Food Happiness · this month</div><div class="big">${m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1)}<small>%</small></div><div class="line">${fl.line}</div></div>
+    <div><div class="label">Food Happiness Score</div><div class="big">${m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1)}<small>%</small></div><div class="line">${fl.line}</div></div>
     <div class="tgt">Target<b>${FHS_TARGET}%</b></div>`;
   const tl = level(m.totalRatio);
   $("heroCmp").className = "hero " + tl.cls;
   $("heroCmp").innerHTML = `<div class="emo">${tl.emo}</div>
-    <div><div class="label">Complaints · per 100,000 meals</div><div class="big">${m.totalRate.toFixed(1)}</div><div class="line">${m.total} complaints · ${tl.mood}</div></div>
-    <div class="tgt">Max<b>${OVERALL_TARGET}</b></div>`;
+    <div><div class="label">Customer Complaints</div><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="line">${m.total} complaints · ${tl.mood}</div></div>
+    <div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div>`;
 
   $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}">
     <div class="name">${c.emoji} ${c.name.toUpperCase()}</div><div class="who">${c.hint}</div>
     <div class="emo">${c.lv.emo}</div><div class="mood">${c.lv.mood}</div>
-    <div class="nums"><b>${c.count}</b><span>of ~${c.lives} lives</span></div>
+    <div class="nums"><b>${c.count}</b><span>of ${c.lives} allowed</span></div>
     <div class="lives">${hearts(c)}</div>
-    <div class="foot">${c.rate.toFixed(1)} per 100k ${c.per} · max ${c.target}</div></div>`).join("");
+    <div class="foot">Now ${pct(c.rate)}% · Target ${pct(c.target, 3)}%${c.per === "deliveries" ? " of deliveries" : ""}</div></div>`).join("");
 
   $("leads").innerHTML = LEADS.map(L => {
     const mine = m.cats.filter(c => c.lead === L.key);
@@ -336,7 +335,7 @@ function render(m){
   $("mission").innerHTML = `<div class="label">🎯 Today's 5-minute mission</div>
     <div class="disp">${mis.emoji} ${mis.drillName.toUpperCase()}</div>
     <div class="drill">${mis.drill.map((d,i) => `<div><span>${i+1}</span>${d}</div>`).join("")}</div>
-    <div class="why">Why? ${fhsBad ? `FHS is ${m.fhsMtd.toFixed(1)}%, target ${FHS_TARGET}%.` : `${worst.name} has used ${worst.count} of ~${worst.lives} lives this month.`}${m.cfg.training_time ? ` · ⏰ ${m.cfg.training_time} ${m.cfg.training_place || ""}` : ""}</div>`;
+    <div class="why">Why? ${fhsBad ? `FHS is ${m.fhsMtd.toFixed(1)}%, target ${FHS_TARGET}%.` : `${worst.name} has ${worst.count} complaints, target allows ${worst.lives} so far.`}${m.cfg.training_time ? ` · ⏰ ${m.cfg.training_time} ${m.cfg.training_place || ""}` : ""}</div>`;
 
   const auto = [];
   for (const c of m.cats) if (c.count === 0) auto.push(`🦸 ${c.name}: ZERO complaints this month. Legends.`);

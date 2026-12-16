@@ -80,7 +80,7 @@ main{position:relative;min-height:0}
 /* screen 2 */
 .leads{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1;min-height:0}
 .lead{background:var(--ink-2);border-radius:32px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;position:relative}
-.photo{width:250px;height:250px;border-radius:50%;border:12px solid var(--c);background:var(--ink-3) center/cover no-repeat;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:100px;color:var(--c);position:relative}
+.photo{width:210px;height:210px;border-radius:50%;border:12px solid var(--c);background:var(--ink-3) center/cover no-repeat;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:100px;color:var(--c);position:relative}
 .badge{position:absolute;right:-14px;bottom:-6px;font-size:92px;line-height:1;filter:drop-shadow(0 6px 10px #0008)}
 .lead .nm{font-family:var(--display);font-weight:900;font-size:56px}
 .lead .area{font-size:26px;color:var(--muted);font-weight:700;margin-top:-6px}
@@ -91,28 +91,32 @@ main{position:relative;min-height:0}
 .scale span{font-size:20px;font-weight:800;letter-spacing:.06em;padding:10px 4px;border-radius:12px;background:var(--ink-2);color:var(--muted);opacity:.5}
 .scale span.on{opacity:1;color:var(--ink)}
 .scale span.on.g{background:var(--green)} .scale span.on.a{background:var(--amber)} .scale span.on.r{background:var(--red)}
-.lead .stat{font-size:26px;font-weight:800}
-.lead .stat b{font-family:var(--display);font-weight:900;font-size:34px;color:var(--c)}
+.lead .stat{font-size:24px;font-weight:800}
+.lead .stat b{font-family:var(--display);font-weight:900;font-size:30px;color:var(--c)}
 
 /* screen 3 */
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;min-height:0}
 .panel{background:var(--ink-2);border-radius:30px;padding:28px 32px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .chart{flex:1;min-height:0}
 .chart svg{width:100%;height:100%;display:block}
-.row2{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.sum{font-family:var(--display);font-weight:900;font-size:34px;white-space:nowrap}
-.key{font-size:22px;font-weight:700;color:var(--muted)}
+.panel{border-top:10px solid var(--c);overflow:hidden}
+.chart svg{height:100%}
+.ptitle{font-family:var(--display);font-weight:900;font-size:48px;line-height:1}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kpi{background:#fff;border-radius:20px;padding:14px 20px}
+.kpi small{display:block;font-size:22px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-family:var(--display);font-weight:900;font-size:76px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi.now b{color:var(--c)}
+.kpi em{display:block;font-style:normal;font-size:22px;font-weight:700;color:var(--muted)}
 
 footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;border-top:3px solid var(--ink-3);margin:0 -48px;padding:0 48px}
-.ticker{min-width:0;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:800;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.ticker div{display:inline-block;padding-left:100%;animation:tick 70s linear infinite}
-@keyframes tick{to{transform:translateX(-100%)}}
+.focus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--display);font-weight:900;font-size:32px;color:var(--lime)}
 .dots{display:flex;gap:12px;align-items:center}
 .dots button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;background:var(--ink-3)}
 .dots button.on{background:var(--green);width:54px;border-radius:9px}
 .dots button:focus-visible,.fs:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .fs{all:unset;cursor:pointer;font-size:24px;color:var(--muted);border:2px solid var(--ink-3);border-radius:12px;padding:4px 12px;margin-left:12px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ticker div{padding-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -142,16 +146,15 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 </section>
 
 <section class="scene" data-sec="18" id="s3">
-<div class="stitle"><div class="disp">📈 LAST 14 DAYS</div><div class="sub">Every day against target</div></div>
 <div class="fgrid">
-<div class="panel"><div class="row2"><div class="label">Food Happiness Score · per day</div><div class="sum" id="fhsSum"></div></div><div class="chart" id="chartF"></div><div class="key">- - - Target 65% · higher is better</div></div>
-<div class="panel"><div class="row2"><div class="label">Customer Complaints · per day</div><div class="sum" id="cmpSum"></div></div><div class="chart" id="chartC"></div><div class="key">- - - Target 0.025% of meals · lower is better</div></div>
+<div class="panel" id="pF"><div class="ptitle">😋 Food Happiness Score</div><div class="kpis" id="fhsKpis"></div><div class="chart" id="chartF"></div></div>
+<div class="panel" id="pC"><div class="ptitle">📦 Customer Complaints</div><div class="kpis" id="cmpKpis"></div><div class="chart" id="chartC"></div></div>
 </div>
 </section>
 </main>
 
 <footer>
-<div class="ticker"><div id="ticker"></div></div>
+<div class="focus" id="focus"></div>
 <div class="dots" id="dots"></div>
 </footer>
 </div>
@@ -219,8 +222,8 @@ async function tab(name){
   return rows.map(r => Object.fromEntries(head.map((h,i) => [h, r[i]])));
 }
 function settings(rows){
-  const o = { shoutouts: [] };
-  for (const r of rows){ const k = (r.key||"").trim(); if (!k) continue; if (k === "shoutout") { if (r.value) o.shoutouts.push(r.value); } else o[k] = (r.value||"").trim(); }
+  const o = {};
+  for (const r of rows){ const k = (r.key||"").trim(); if (k) o[k] = (r.value||"").trim(); }
   return o;
 }
 
@@ -238,9 +241,8 @@ function model(daily, fhs, cfg){
     const base = c.per === "meals" ? meals : dels;
     const rate = base ? count / base * 100000 : 0;
     const allowedSoFar = c.target * base / 100000;
-    const lives = Math.max(1, Math.round(allowedSoFar));
     const ratio = allowedSoFar ? count / allowedSoFar : 0;
-    return { ...c, count, rate, allowedSoFar, lives, ratio, lv: level(ratio) };
+    return { ...c, count, rate, allowedSoFar, ratio, lv: level(ratio) };
   });
   const total = cats.reduce((a,c) => a + c.count, 0);
   const totalRate = meals ? total / meals * 100000 : 0;
@@ -299,7 +301,7 @@ function render(m){
     <div class="now">${pct(c.rate)}<small>%</small></div>
     <div class="tg">Target <b>${pct(c.target, 3)}%</b>${c.per === "deliveries" ? " of deliveries" : ""}</div>
     ${bar(c.ratio)}
-    <div class="cnt">${c.count} complaints · ${c.lives} allowed</div>
+    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} this month</div>
     <div class="fun">${c.lv.fun}</div></div>`).join("");
 
   $("leads").innerHTML = LEADS.map(L => {
@@ -312,7 +314,7 @@ function render(m){
       <div class="nm">${L.name.toUpperCase()}</div><div class="area">${L.area}</div>
       <div class="kmeter"><div class="k">Target status</div><div class="v">${lv.status}</div>
         <div class="scale">${STATUS.map(([t,c],i) => `<span class="${c}${i===lv.k?" on":""}">${t}</span>`).join("")}</div></div>
-      <div class="stat">${mine.map(c => `${c.emoji} ${c.name}: <b>${c.count}</b> of ${c.lives} allowed`).join("<br>")}</div></div>`;
+      <div class="stat">${mine.map(c => `${c.emoji} ${c.name}: <b>${pct(c.rate)}%</b> · target ${pct(c.target, 3)}%`).join("<br>")}</div></div>`;
   }).join("");
   document.querySelectorAll(".photo[data-src]").forEach(el => {
     const img = new Image();
@@ -320,22 +322,26 @@ function render(m){
     img.src = el.dataset.src;
   });
 
-  $("fhsSum").textContent = m.fhsMtd === null ? "" : `Month ${m.fhsMtd.toFixed(1)}%`;
-  $("cmpSum").textContent = `Month ${pct(m.totalRate)}%`;
+  const kpis = (now, tgt, tag, note) => `<div class="kpi now"><small>This month</small><b>${now}</b><em><span class="pill">${tag}</span></em></div>
+    <div class="kpi"><small>Target</small><b>${tgt}</b><em>${note}</em></div>`;
+  $("pF").className = "panel " + fl.cls;
+  $("fhsKpis").innerHTML = kpis(m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1) + "%", FHS_TARGET + "%", fl.tag, "higher is better ⬆️");
+  $("pC").className = "panel " + tl.cls;
+  $("cmpKpis").innerHTML = kpis(pct(m.totalRate) + "%", pct(OVERALL_TARGET, 3) + "%", tl.tag, "lower is better ⬇️");
   $("chartF").innerHTML = chart(m.last14, { min:30, max:90, ticks:[40,50,60,70,80], target:FHS_TARGET, fmt:v => v, good:v => v >= FHS_TARGET, near:v => v >= FHS_TARGET - 5, line:true });
   const cmax = Math.max(0.05, ...m.cmp14.map(p => p.v || 0)) * 1.1;
   $("chartC").innerHTML = chart(m.cmp14, { min:0, max:cmax, ticks:[0,0.025,0.05,0.075,0.1].filter(t => t < cmax), target:OVERALL_TARGET/1000, fmt:v => v.toFixed(3), good:v => v <= OVERALL_TARGET/1000, near:v => v <= OVERALL_TARGET/1000*1.2, line:false });
 
-  const auto = [];
-  for (const c of m.cats) if (c.count === 0) auto.push(`👏 ${c.name}: zero complaints this month.`);
-  const champ = LEADS.map(L => ({ L, r: m.cats.filter(c => c.lead === L.key).reduce((a,c) => a + c.ratio, 0) })).sort((a,b) => a.r - b.r)[0];
-  if (champ) auto.push(`🏆 Best area against target: ${champ.L.name}`);
-  if (m.fhsY !== null && m.fhsY >= FHS_TARGET) auto.push(`😋 Yesterday's FHS ${m.fhsY.toFixed(1)}%. Above target!`);
-  $("ticker").textContent = [...auto, ...m.cfg.shoutouts].join("     •     ");
+  const worst = [...m.cats].sort((a,b) => b.ratio - a.ratio)[0];
+  $("focus").textContent = worst.ratio > 1
+    ? `🎯 Focus: ${worst.name} · ${pct(worst.rate)}% · target ${pct(worst.target, 3)}%`
+    : m.fhsMtd !== null && m.fhsMtd < FHS_TARGET
+      ? `🎯 Focus: Food Happiness Score · ${m.fhsMtd.toFixed(1)}% · target ${FHS_TARGET}%`
+      : `🎯 All targets on track. Keep it there.`;
 }
 
 function chart(pts, o){
-  const W = 900, H = 560, L = 80, R = 20, T = 30, B = 40;
+  const W = 900, H = 440, L = 80, R = 20, T = 30, B = 40;
   const x = i => L + (i + 0.5) * (W - L - R) / pts.length, y = v => T + (o.max - v) / (o.max - o.min) * (H - T - B);
   const col = v => o.good(v) ? "#2bb673" : o.near(v) ? "#f2a93b" : "#e0474c";
   const grid = o.ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#d3eadc" stroke-width="1"/><text x="${L-12}" y="${y(v)+7}" fill="#5d7268" font-size="20" text-anchor="end">${o.fmt(v)}</text>`).join("");
@@ -346,7 +352,7 @@ function chart(pts, o){
     : ok.map(([px,py,p]) => `<rect x="${px-bw/2}" y="${py}" width="${bw}" height="${Math.max(2, y(o.min)-py)}" rx="6" fill="${col(p.v)}"/>`).join("");
   const labels = pts.map((p,i) => i % 2 ? "" : `<text x="${x(i)}" y="${H-8}" fill="#5d7268" font-size="18" text-anchor="middle">${+p.d.slice(8)}</text>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${marks}
-    <line x1="${L}" x2="${W-R}" y1="${y(o.target)}" y2="${y(o.target)}" stroke="#1a7a52" stroke-width="3" stroke-dasharray="10 8"/>${labels}</svg>`;
+    <line x1="${L}" x2="${W-R}" y1="${y(o.target)}" y2="${y(o.target)}" stroke="#1a7a52" stroke-width="4" stroke-dasharray="14 10"/>${labels}</svg>`;
 }
 
 let M = null, rotating = false;

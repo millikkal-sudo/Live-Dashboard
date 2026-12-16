@@ -174,9 +174,9 @@ const CATS = [
   { key:"logistics",name:"Logistics",       emoji:"🚐", per:"deliveries", target:8, cols:["logistics"],lead:"kaleem", hint:"Late, missed, wrong address" },
 ];
 const LEADS = [
-  { key:"jaspal", name:"Jaspal", area:"Kitchen · Quality + Foreign Objects" },
-  { key:"aditya", name:"Aditya", area:"Dispatch · Dispatch + Spills" },
-  { key:"kaleem", name:"Kaleem", area:"Logistics · Deliveries" },
+  { key:"jaspal", name:"Jaspal", photo:"https://avatars.slack-edge.com/2025-11-15/9916019348675_e2fa43824fc101ac6f7b_original.png", area:"Kitchen · Quality + Foreign Objects" },
+  { key:"aditya", name:"Aditya", photo:"https://avatars.slack-edge.com/2026-07-23/11638189759623_a56a0db21c3d175d483e_original.png", area:"Dispatch · Dispatch + Spills" },
+  { key:"kaleem", name:"Kaleem", photo:"https://avatars.slack-edge.com/2024-02-04/6574936116310_dadb89bba238523c7b7f_original.jpg", area:"Logistics · Deliveries" },
 ];
 
 const LEVELS = [
@@ -308,7 +308,7 @@ function render(m){
     const mine = m.cats.filter(c => c.lead === L.key);
     const count = mine.reduce((a,c) => a + c.count, 0), allowed = mine.reduce((a,c) => a + c.allowedSoFar, 0);
     const lv = level(allowed ? count / allowed : 0);
-    const photo = `${L.key}.jpg`;
+    const photo = L.photo;
     return `<div class="lead ${lv.cls}">
       <div class="photo" data-src="${photo}">${L.name[0]}<div class="badge">${lv.emo}</div></div>
       <div class="nm">${L.name.toUpperCase()}</div><div class="area">${L.area}</div>

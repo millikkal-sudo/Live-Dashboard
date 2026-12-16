@@ -110,7 +110,10 @@ main{position:relative;min-height:0}
 .kpi em{display:block;font-style:normal;font-size:22px;font-weight:700;color:var(--muted)}
 
 footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;border-top:3px solid var(--ink-3);margin:0 -48px;padding:0 48px}
-.focus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--display);font-weight:900;font-size:32px;color:var(--lime)}
+.targets{min-width:0;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
+.targets .t0{font-family:var(--display);font-weight:900;font-size:26px;color:var(--lime);margin-right:6px}
+.targets span{background:var(--ink-2);border-radius:999px;padding:6px 14px;font-size:22px;font-weight:700;color:var(--muted)}
+.targets span b{font-family:var(--display);font-weight:900;color:var(--lime)}
 .dots{display:flex;gap:12px;align-items:center}
 .dots button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;background:var(--ink-3)}
 .dots button.on{background:var(--green);width:54px;border-radius:9px}
@@ -154,7 +157,7 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 </main>
 
 <footer>
-<div class="focus" id="focus"></div>
+<div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span><span>🚐 <b>0.008%</b></span></div>
 <div class="dots" id="dots"></div>
 </footer>
 </div>
@@ -332,12 +335,6 @@ function render(m){
   const cmax = Math.max(0.05, ...m.cmp14.map(p => p.v || 0)) * 1.1;
   $("chartC").innerHTML = chart(m.cmp14, { min:0, max:cmax, ticks:[0,0.025,0.05,0.075,0.1].filter(t => t < cmax), target:OVERALL_TARGET/1000, fmt:v => v.toFixed(3), good:v => v <= OVERALL_TARGET/1000, near:v => v <= OVERALL_TARGET/1000*1.2, line:false });
 
-  const worst = [...m.cats].sort((a,b) => b.ratio - a.ratio)[0];
-  $("focus").textContent = worst.ratio > 1
-    ? `🎯 Focus: ${worst.name} · ${pct(worst.rate)}% · target ${pct(worst.target, 3)}%`
-    : m.fhsMtd !== null && m.fhsMtd < FHS_TARGET
-      ? `🎯 Focus: Food Happiness Score · ${m.fhsMtd.toFixed(1)}% · target ${FHS_TARGET}%`
-      : `🎯 All targets on track. Keep it there.`;
 }
 
 function chart(pts, o){

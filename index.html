@@ -5,38 +5,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What's Cooking Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Fira+Sans:wght@800;900&display=swap">
 <style>
 :root{
---ink:#0f2a22; --ink-2:#163a2f; --ink-3:#1f4a3c;
---cream:#fbf7ee; --muted:#b8cfc4;
---green:#2bd27f; --lime:#c6f24e; --amber:#ffc53d; --orange:#ff8a3d; --red:#ff4d4d;
---display:"Bricolage Grotesque","Segoe UI",Roboto,Arial,sans-serif;
---body:"Bricolage Grotesque","Segoe UI",Roboto,Arial,sans-serif;
-color-scheme:dark;
+--ink:#ffffff; --ink-2:#eaf6ef; --ink-3:#d3eadc;
+--cream:#12261d; --muted:#5d7268;
+--green:#2bb673; --lime:#1a7a52; --amber:#f2a93b; --orange:#ec7f37; --red:#e0474c;
+--band:#1a7a52;
+--display:"Fira Sans","DM Sans",Arial,sans-serif;
+--body:"DM Sans","Fira Sans",Arial,sans-serif;
+color-scheme:light;
 }
 html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font-family:var(--body)}
 #stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));
-background:radial-gradient(1100px 650px at 90% -10%,#1d5a45 0,transparent 60%),var(--ink);overflow:hidden;
+background:var(--ink);overflow:hidden;
 display:grid;grid-template-rows:104px 1fr 76px;padding:32px 48px 0;box-sizing:border-box;gap:22px}
-.disp{font-family:var(--display);font-weight:800;letter-spacing:.01em;line-height:.95}
+.disp{font-family:var(--display);font-weight:900;letter-spacing:.01em;line-height:.95}
 .label{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:24px;color:var(--muted)}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:32px}
+header{display:flex;align-items:center;justify-content:space-between;gap:32px;background:var(--band);color:#fff;margin:-32px -48px 0;padding:24px 48px 0}
+header .month{background:#ffffff22} header .month small{color:#d9f3e4} header .month b{color:#fff} header .mbar{background:#ffffff33} header .mbar i{background:#fff}
 .logo{display:flex;align-items:center;gap:22px}
 .logo .disp{font-size:60px}
-.logo .disp span{color:var(--green)}
+.logo .disp span{color:#bff0d2}
 .live{display:flex;align-items:center;gap:12px;background:var(--red);color:#fff;font-weight:800;font-size:26px;padding:8px 20px;border-radius:999px;letter-spacing:.12em}
 .live i{width:14px;height:14px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
 .live.off{background:var(--ink-3);color:var(--muted)} .live.off i{animation:none;background:var(--muted)}
 @keyframes blink{50%{opacity:.2}}
 .hdr-right{display:flex;align-items:center;gap:36px}
 .month{background:var(--ink-2);border-radius:20px;padding:10px 24px;text-align:right}
-.month b{display:block;font-family:var(--display);font-weight:800;font-size:34px;color:var(--lime)}
+.month b{display:block;font-family:var(--display);font-weight:900;font-size:34px;color:var(--lime)}
 .month small{font-size:20px;color:var(--muted);font-weight:700}
 .mbar{height:8px;background:var(--ink-3);border-radius:8px;margin-top:8px;overflow:hidden}
 .mbar i{display:block;height:100%;background:var(--lime)}
-.clock{font-family:var(--display);font-weight:800;font-size:60px;font-variant-numeric:tabular-nums}
+.clock{font-family:var(--display);font-weight:900;font-size:60px;font-variant-numeric:tabular-nums}
 
 main{position:relative;min-height:0}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s,transform .6s,visibility 0s .6s;display:flex;flex-direction:column;gap:22px}
@@ -55,10 +57,10 @@ main{position:relative;min-height:0}
 .top{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .hero{background:var(--ink-2);border-radius:26px;padding:24px 32px;display:flex;flex-direction:column;gap:14px;border-left:12px solid var(--c)}
 .hero .row{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
-.hero .big{font-family:var(--display);font-weight:800;font-size:88px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.hero .big{font-family:var(--display);font-weight:900;font-size:88px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
 .hero .big small{font-size:36px;color:var(--muted)}
 .hero .tgt{text-align:right;font-size:24px;color:var(--muted);font-weight:700}
-.hero .tgt b{display:block;font-family:var(--display);font-weight:800;font-size:44px;color:var(--cream)}
+.hero .tgt b{display:block;font-family:var(--display);font-weight:900;font-size:44px;color:var(--cream)}
 .hero .line{font-size:26px;font-weight:700;color:var(--muted)}
 .pill{display:inline-block;font-size:20px;font-weight:800;letter-spacing:.08em;padding:6px 14px;border-radius:999px;background:var(--c);color:var(--ink)}
 .bar{position:relative;height:18px;background:var(--ink-3);border-radius:10px}
@@ -66,9 +68,9 @@ main{position:relative;min-height:0}
 .bar b{position:absolute;top:-8px;bottom:-8px;width:4px;background:var(--cream);border-radius:2px}
 .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;flex:1;min-height:0}
 .cat{background:var(--ink-2);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;border-top:8px solid var(--c)}
-.cat .name{font-family:var(--display);font-weight:800;font-size:28px;min-height:2.1em;display:flex;align-items:center;gap:10px;line-height:1.05}
+.cat .name{font-family:var(--display);font-weight:900;font-size:28px;min-height:2.1em;display:flex;align-items:center;gap:10px;line-height:1.05}
 .cat .who{font-size:19px;color:var(--muted);font-weight:700;margin-top:-8px}
-.cat .now{font-family:var(--display);font-weight:800;font-size:58px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.cat .now{font-family:var(--display);font-weight:900;font-size:58px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
 .cat .now small{font-size:26px}
 .cat .tg{font-size:24px;font-weight:700;color:var(--muted)}
 .cat .tg b{color:var(--cream)}
@@ -78,9 +80,9 @@ main{position:relative;min-height:0}
 /* screen 2 */
 .leads{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1;min-height:0}
 .lead{background:var(--ink-2);border-radius:32px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;position:relative}
-.photo{width:250px;height:250px;border-radius:50%;border:12px solid var(--c);background:var(--ink-3) center/cover no-repeat;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:100px;color:var(--c);position:relative}
+.photo{width:250px;height:250px;border-radius:50%;border:12px solid var(--c);background:var(--ink-3) center/cover no-repeat;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:100px;color:var(--c);position:relative}
 .badge{position:absolute;right:-14px;bottom:-6px;font-size:92px;line-height:1;filter:drop-shadow(0 6px 10px #0008)}
-.lead .nm{font-family:var(--display);font-weight:800;font-size:56px}
+.lead .nm{font-family:var(--display);font-weight:900;font-size:56px}
 .lead .area{font-size:26px;color:var(--muted);font-weight:700;margin-top:-6px}
 .kmeter{width:100%;background:var(--ink-3);border-radius:20px;padding:16px 18px;box-sizing:border-box}
 .kmeter .k{font-size:22px;color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
@@ -90,22 +92,16 @@ main{position:relative;min-height:0}
 .scale span.on{opacity:1;color:var(--ink)}
 .scale span.on.g{background:var(--green)} .scale span.on.a{background:var(--amber)} .scale span.on.r{background:var(--red)}
 .lead .stat{font-size:26px;font-weight:800}
-.lead .stat b{font-family:var(--display);font-weight:800;font-size:34px;color:var(--c)}
+.lead .stat b{font-family:var(--display);font-weight:900;font-size:34px;color:var(--c)}
 
 /* screen 3 */
-.fgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;flex:1;min-height:0}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;min-height:0}
 .panel{background:var(--ink-2);border-radius:30px;padding:28px 32px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .chart{flex:1;min-height:0}
 .chart svg{width:100%;height:100%;display:block}
-.need{font-size:30px;font-weight:800;line-height:1.3}
-.need em{font-style:normal;color:var(--lime)}
-.mission{background:var(--amber);color:var(--ink);border-radius:30px;padding:28px 32px;display:flex;flex-direction:column;gap:14px}
-.mission .label{color:var(--ink);opacity:.75}
-.mission .disp{font-size:52px}
-.drill{display:flex;flex-direction:column;gap:12px}
-.drill div{font-family:var(--display);font-weight:800;font-size:56px;display:flex;align-items:center;gap:18px}
-.drill span{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--amber);display:grid;place-items:center;font-size:34px;flex:none}
-.mission .why{font-size:26px;font-weight:800}
+.row2{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.sum{font-family:var(--display);font-weight:900;font-size:34px;white-space:nowrap}
+.key{font-size:22px;font-weight:700;color:var(--muted)}
 
 footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;border-top:3px solid var(--ink-3);margin:0 -48px;padding:0 48px}
 .ticker{min-width:0;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:800;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
@@ -145,11 +141,11 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 <div class="leads" id="leads"></div>
 </section>
 
-<section class="scene" data-sec="16" id="s3">
-<div class="stitle"><div class="disp">😋 FOOD HAPPINESS SCORE</div><div class="sub" id="fhsSub"></div></div>
+<section class="scene" data-sec="18" id="s3">
+<div class="stitle"><div class="disp">📈 LAST 14 DAYS</div><div class="sub">Every day against target</div></div>
 <div class="fgrid">
-<div class="panel"><div class="label">FHS per day · last 14 days · target line 65%</div><div class="chart" id="chart"></div><div class="need" id="need"></div></div>
-<div class="mission" id="mission"></div>
+<div class="panel"><div class="row2"><div class="label">Food Happiness Score · per day</div><div class="sum" id="fhsSum"></div></div><div class="chart" id="chartF"></div><div class="key">- - - Target 65% · higher is better</div></div>
+<div class="panel"><div class="row2"><div class="label">Customer Complaints · per day</div><div class="sum" id="cmpSum"></div></div><div class="chart" id="chartC"></div><div class="key">- - - Target 0.025% of meals · lower is better</div></div>
 </div>
 </section>
 </main>
@@ -168,16 +164,11 @@ const OVERALL_TARGET = 25;
 const pct = (per100k, d = 4) => per100k ? (per100k / 1000).toFixed(d) : "0";
 
 const CATS = [
-  { key:"quality",  name:"Quality",         emoji:"🍳", per:"meals",      target:3, cols:["quality","health","cold"], lead:"jaspal", hint:"Taste, cooking, freshness",
-    drill:["PROBE","TASTE","LOOK"], drillName:"Probe, taste, look" },
-  { key:"foreign",  name:"Foreign Objects", emoji:"🔍", per:"meals",      target:7, cols:["foreign"],  lead:"jaspal", hint:"Hair, stones, bones",
-    drill:["NET","BEARD","MIRROR"], drillName:"Nothing in the food but food" },
-  { key:"dispatch", name:"Dispatch",        emoji:"📦", per:"meals",      target:5, cols:["dispatch"], lead:"aditya", hint:"Wrong or missing item",
-    drill:["COUNT","TICK","SEAL"], drillName:"Name on bag = name on sheet" },
-  { key:"spilled",  name:"Spilled Liquids", emoji:"💦", per:"meals",      target:2, cols:["spilled"],  lead:"aditya", hint:"Sauce or soup leaks",
-    drill:["LID","PRESS","TILT"], drillName:"The tilt test" },
-  { key:"logistics",name:"Logistics",       emoji:"🚐", per:"deliveries", target:8, cols:["logistics"],lead:"kaleem", hint:"Late, missed, wrong address",
-    drill:["PIN","PHOTO","HANDOVER"], drillName:"Right door, right person" },
+  { key:"quality",  name:"Quality",         emoji:"🍳", per:"meals",      target:3, cols:["quality","health","cold"], lead:"jaspal", hint:"Taste, cooking, freshness" },
+  { key:"foreign",  name:"Foreign Objects", emoji:"🔍", per:"meals",      target:7, cols:["foreign"],  lead:"jaspal", hint:"Hair, stones, bones" },
+  { key:"dispatch", name:"Dispatch",        emoji:"📦", per:"meals",      target:5, cols:["dispatch"], lead:"aditya", hint:"Wrong or missing item" },
+  { key:"spilled",  name:"Spilled Liquids", emoji:"💦", per:"meals",      target:2, cols:["spilled"],  lead:"aditya", hint:"Sauce or soup leaks" },
+  { key:"logistics",name:"Logistics",       emoji:"🚐", per:"deliveries", target:8, cols:["logistics"],lead:"kaleem", hint:"Late, missed, wrong address" },
 ];
 const LEADS = [
   { key:"jaspal", name:"Jaspal", area:"Kitchen · Quality + Foreign Objects" },
@@ -260,13 +251,16 @@ function model(daily, fhs, cfg){
   const sum = (arr,k) => arr.reduce((s,r) => s + r[k], 0);
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
   const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
-  const extraAwesome = fN && fhsMtd < FHS_TARGET ? Math.ceil((FHS_TARGET/100 * fN - (fA - fB)) / (1 - FHS_TARGET/100)) : 0;
   const last14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = fr.find(x => x.date === d); last14.push({ d, v: r && r.n >= 20 ? (r.a - r.b) / r.n * 100 : null }); }
+  const allCols = CATS.flatMap(c => c.cols);
+  const byDate = Object.fromEntries(daily.map(r => [isoDate(r.date), r]));
+  const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const ml = r ? num(r.meals) : 0;
+    cmp14.push({ d, v: ml ? allCols.reduce((a,c) => a + num(r[c]), 0) / ml * 100 : null }); }
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
   const monthName = new Date(today+"T00:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
-  return { monthName, today, month, day, daysInMonth, meals, dels, cats, total, totalRate, totalRatio, fhsMtd, fhsY, extraAwesome, last14, fN, cfg };
+  return { monthName, today, month, day, daysInMonth, meals, dels, cats, total, totalRate, totalRatio, fhsMtd, fhsY, last14, cmp14, fN, cfg };
 }
 
 function fhsLevel(v){
@@ -326,19 +320,11 @@ function render(m){
     img.src = el.dataset.src;
   });
 
-  $("fhsSub").textContent = m.fhsY === null ? `This month ${m.fhsMtd?.toFixed(1) ?? "–"}% · target ${FHS_TARGET}%` : `Yesterday ${m.fhsY.toFixed(1)}% · this month ${m.fhsMtd.toFixed(1)}% · target ${FHS_TARGET}%`;
-  $("chart").innerHTML = chart(m.last14);
-  $("need").innerHTML = m.fhsMtd === null ? "" : m.fhsMtd >= FHS_TARGET
-    ? `We're above target. <em>Keep every plate this good.</em>`
-    : `To hit ${FHS_TARGET}% we need about <em>${m.extraAwesome.toLocaleString()} more "Awesome"</em> ratings. Every plate counts!`;
-
-  const worst = [...m.cats].sort((a,b) => b.ratio - a.ratio)[0];
-  const fhsBad = m.fhsMtd !== null && m.fhsMtd < FHS_TARGET && worst.ratio <= 1;
-  const mis = fhsBad ? { emoji:"😋", name:"Food Happiness", drill:["TASTE","PLATE","CHECK"], drillName:"Would you eat it?" } : worst;
-  $("mission").innerHTML = `<div class="label">🎯 Today's 5-minute mission</div>
-    <div class="disp">${mis.emoji} ${mis.drillName.toUpperCase()}</div>
-    <div class="drill">${mis.drill.map((d,i) => `<div><span>${i+1}</span>${d}</div>`).join("")}</div>
-    <div class="why">Why? ${fhsBad ? `FHS is ${m.fhsMtd.toFixed(1)}%, target ${FHS_TARGET}%.` : `${worst.name} has ${worst.count} complaints, target allows ${worst.lives} so far.`}${m.cfg.training_time ? ` · ⏰ ${m.cfg.training_time} ${m.cfg.training_place || ""}` : ""}</div>`;
+  $("fhsSum").textContent = m.fhsMtd === null ? "" : `Month ${m.fhsMtd.toFixed(1)}%`;
+  $("cmpSum").textContent = `Month ${pct(m.totalRate)}%`;
+  $("chartF").innerHTML = chart(m.last14, { min:30, max:90, ticks:[40,50,60,70,80], target:FHS_TARGET, fmt:v => v, good:v => v >= FHS_TARGET, near:v => v >= FHS_TARGET - 5, line:true });
+  const cmax = Math.max(0.05, ...m.cmp14.map(p => p.v || 0)) * 1.1;
+  $("chartC").innerHTML = chart(m.cmp14, { min:0, max:cmax, ticks:[0,0.025,0.05,0.075,0.1].filter(t => t < cmax), target:OVERALL_TARGET/1000, fmt:v => v.toFixed(3), good:v => v <= OVERALL_TARGET/1000, near:v => v <= OVERALL_TARGET/1000*1.2, line:false });
 
   const auto = [];
   for (const c of m.cats) if (c.count === 0) auto.push(`👏 ${c.name}: zero complaints this month.`);
@@ -348,18 +334,19 @@ function render(m){
   $("ticker").textContent = [...auto, ...m.cfg.shoutouts].join("     •     ");
 }
 
-function chart(pts){
-  const W = 900, H = 330, L = 60, R = 20, T = 20, B = 40, min = 30, max = 90;
-  const x = i => L + i * (W - L - R) / (pts.length - 1), y = v => T + (max - v) / (max - min) * (H - T - B);
-  const ok = pts.map((p,i) => p.v === null ? null : [x(i), y(Math.max(min, Math.min(max, p.v))), p]).filter(Boolean);
-  const path = ok.map((p,i) => `${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
-  const grid = [40,50,60,70,80].map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c5a4a" stroke-width="1"/><text x="${L-12}" y="${y(v)+7}" fill="#b8cfc4" font-size="20" text-anchor="end">${v}</text>`).join("");
-  const dots = ok.map(([px,py,p]) => `<circle cx="${px}" cy="${py}" r="9" fill="${p.v >= FHS_TARGET ? "#2bd27f" : p.v >= FHS_TARGET-5 ? "#ffc53d" : "#ff8a3d"}"/>`).join("");
-  const labels = pts.map((p,i) => i % 2 ? "" : `<text x="${x(i)}" y="${H-8}" fill="#b8cfc4" font-size="18" text-anchor="middle">${+p.d.slice(8)}</text>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}
-    <line x1="${L}" x2="${W-R}" y1="${y(FHS_TARGET)}" y2="${y(FHS_TARGET)}" stroke="#c6f24e" stroke-width="3" stroke-dasharray="10 8"/>
-    <text x="${W-R}" y="${y(FHS_TARGET)-10}" fill="#c6f24e" font-size="22" font-weight="800" text-anchor="end">TARGET ${FHS_TARGET}%</text>
-    <path d="${path}" fill="none" stroke="#fbf7ee" stroke-width="4"/>${dots}${labels}</svg>`;
+function chart(pts, o){
+  const W = 900, H = 560, L = 80, R = 20, T = 30, B = 40;
+  const x = i => L + (i + 0.5) * (W - L - R) / pts.length, y = v => T + (o.max - v) / (o.max - o.min) * (H - T - B);
+  const col = v => o.good(v) ? "#2bb673" : o.near(v) ? "#f2a93b" : "#e0474c";
+  const grid = o.ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#d3eadc" stroke-width="1"/><text x="${L-12}" y="${y(v)+7}" fill="#5d7268" font-size="20" text-anchor="end">${o.fmt(v)}</text>`).join("");
+  const ok = pts.map((p,i) => p.v === null ? null : [x(i), y(Math.max(o.min, Math.min(o.max, p.v))), p]).filter(Boolean);
+  const bw = (W - L - R) / pts.length * 0.6;
+  const marks = o.line
+    ? `<path d="${ok.map((p,i) => `${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}" fill="none" stroke="#12261d" stroke-width="4"/>` + ok.map(([px,py,p]) => `<circle cx="${px}" cy="${py}" r="9" fill="${col(p.v)}"/>`).join("")
+    : ok.map(([px,py,p]) => `<rect x="${px-bw/2}" y="${py}" width="${bw}" height="${Math.max(2, y(o.min)-py)}" rx="6" fill="${col(p.v)}"/>`).join("");
+  const labels = pts.map((p,i) => i % 2 ? "" : `<text x="${x(i)}" y="${H-8}" fill="#5d7268" font-size="18" text-anchor="middle">${+p.d.slice(8)}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${marks}
+    <line x1="${L}" x2="${W-R}" y1="${y(o.target)}" y2="${y(o.target)}" stroke="#1a7a52" stroke-width="3" stroke-dasharray="10 8"/>${labels}</svg>`;
 }
 
 let M = null, rotating = false;

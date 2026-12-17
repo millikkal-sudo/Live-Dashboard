@@ -107,6 +107,8 @@ main{position:relative;min-height:0}
 .kpi small{display:block;font-size:22px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .kpi b{display:block;font-family:var(--display);font-weight:900;font-size:76px;line-height:1.05;font-variant-numeric:tabular-nums}
 .kpi.now b{color:var(--c)}
+.how{font-size:24px;font-weight:700;color:var(--cream);background:#fff;border-radius:14px;padding:10px 16px}
+.how b{font-weight:800}
 .kpi em{display:block;font-style:normal;font-size:22px;font-weight:700;color:var(--muted)}
 
 footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;border-top:3px solid var(--ink-3);margin:0 -48px;padding:0 48px}
@@ -150,8 +152,8 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 
 <section class="scene" data-sec="18" id="s3">
 <div class="fgrid">
-<div class="panel" id="pF"><div class="ptitle">😋 FHS · delivered meals</div><div class="kpis" id="fhsKpis"></div><div class="chart" id="chartF"></div></div>
-<div class="panel" id="pC"><div class="ptitle">📦 Customer Complaints</div><div class="kpis" id="cmpKpis"></div><div class="chart" id="chartC"></div></div>
+<div class="panel" id="pF"><div class="ptitle">😋 FHS · delivered meals</div><div class="kpis" id="fhsKpis"></div><div class="how">Each dot = <b>1 day's score</b> · 🟢 target hit · 🔴 missed</div><div class="chart" id="chartF"></div></div>
+<div class="panel" id="pC"><div class="ptitle">📦 Customer Complaints</div><div class="kpis" id="cmpKpis"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" id="chartC"></div></div>
 </div>
 </section>
 </main>
@@ -259,7 +261,7 @@ function model(daily, fhs, cfg){
   const last14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = fr.find(x => x.date === d); last14.push({ d, v: r && r.n >= 20 ? (r.a - r.b) / r.n * 100 : null }); }
   const byDate = Object.fromEntries(daily.map(r => [isoDate(r.date), r]));
   const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const fi = r ? num(r.food_items) : 0, dl = r ? num(r.deliveries) : 0;
-    cmp14.push({ d, v: fi && dl ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0) / (c.per === "meals" ? fi : dl) * 100, 0) : null }); }
+    cmp14.push({ d, n: r ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0) : 0, v: fi && dl ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0) / (c.per === "meals" ? fi : dl) * 100, 0) : null }); }
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
@@ -330,25 +332,39 @@ function render(m){
   $("fhsKpis").innerHTML = kpis(m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1) + "%", FHS_TARGET + "%", fl.tag, "higher is better ⬆️");
   $("pC").className = "panel " + tl.cls;
   $("cmpKpis").innerHTML = kpis(pct(m.totalRate) + "%", pct(OVERALL_TARGET, 3) + "%", tl.tag, "lower is better ⬇️");
-  $("chartF").innerHTML = chart(m.last14, { min:30, max:90, ticks:[40,50,60,70,80], target:FHS_TARGET, fmt:v => v, good:v => v >= FHS_TARGET, near:v => v >= FHS_TARGET - 5, line:true });
-  const cmax = Math.max(0.05, ...m.cmp14.map(p => p.v || 0)) * 1.1;
-  $("chartC").innerHTML = chart(m.cmp14, { min:0, max:cmax, ticks:[0,0.025,0.05,0.075,0.1].filter(t => t < cmax), target:OVERALL_TARGET/1000, fmt:v => v.toFixed(3), good:v => v <= OVERALL_TARGET/1000, near:v => v <= OVERALL_TARGET/1000*1.2, line:false });
+  $("chartF").innerHTML = fhsChart(m.last14);
+  $("chartC").innerHTML = cmpChart(m.cmp14);
 
 }
 
-function chart(pts, o){
-  const W = 900, H = 440, L = 80, R = 20, T = 30, B = 40;
-  const x = i => L + (i + 0.5) * (W - L - R) / pts.length, y = v => T + (o.max - v) / (o.max - o.min) * (H - T - B);
-  const col = v => o.good(v) ? "#2bb673" : o.near(v) ? "#f2a93b" : "#e0474c";
-  const grid = o.ticks.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#d3eadc" stroke-width="1"/><text x="${L-12}" y="${y(v)+7}" fill="#5d7268" font-size="20" text-anchor="end">${o.fmt(v)}</text>`).join("");
-  const ok = pts.map((p,i) => p.v === null ? null : [x(i), y(Math.max(o.min, Math.min(o.max, p.v))), p]).filter(Boolean);
-  const bw = (W - L - R) / pts.length * 0.6;
-  const marks = o.line
-    ? `<path d="${ok.map((p,i) => `${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}" fill="none" stroke="#12261d" stroke-width="4"/>` + ok.map(([px,py,p]) => `<circle cx="${px}" cy="${py}" r="9" fill="${col(p.v)}"/>`).join("")
-    : ok.map(([px,py,p]) => `<rect x="${px-bw/2}" y="${py}" width="${bw}" height="${Math.max(2, y(o.min)-py)}" rx="6" fill="${col(p.v)}"/>`).join("");
-  const labels = pts.map((p,i) => i % 2 ? "" : `<text x="${x(i)}" y="${H-8}" fill="#5d7268" font-size="18" text-anchor="middle">${+p.d.slice(8)}</text>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${marks}
-    <line x1="${L}" x2="${W-R}" y1="${y(o.target)}" y2="${y(o.target)}" stroke="#1a7a52" stroke-width="4" stroke-dasharray="14 10"/>${labels}</svg>`;
+const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function frame(pts, R = 20){
+  const W = 900, H = 440, L = 30, T = 40, B = 60;
+  const x = i => L + (i + 0.5) * (W - L - R) / pts.length;
+  const days = pts.map((p,i) => `<text x="${x(i)}" y="${H-32}" fill="#12261d" font-size="20" font-weight="800" text-anchor="middle">${+p.d.slice(8)}</text><text x="${x(i)}" y="${H-8}" fill="#5d7268" font-size="16" text-anchor="middle">${WD[new Date(p.d+"T00:00:00Z").getUTCDay()]}</text>`).join("");
+  return { W, H, L, R, T, B, x, days };
+}
+function fhsChart(pts){
+  const f = frame(pts, 110), min = 35, max = 90, y = v => f.T + (max - v) / (max - min) * (f.H - f.T - f.B);
+  const ok = pts.map((p,i) => p.v === null ? null : [f.x(i), y(Math.max(min, Math.min(max, p.v))), p.v]).filter(Boolean);
+  const col = v => v >= FHS_TARGET ? "#2bb673" : "#e0474c";
+  const line = `<path d="${ok.map((p,i) => `${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}" fill="none" stroke="#9fb5aa" stroke-width="3"/>`;
+  const dots = ok.map(([px,py,v]) => `<circle cx="${px}" cy="${py}" r="20" fill="${col(v)}"/><text x="${px}" y="${py+7}" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${Math.round(v)}</text>`).join("");
+  const ty = y(FHS_TARGET);
+  return `<svg viewBox="0 0 ${f.W} ${f.H}" preserveAspectRatio="xMidYMid meet">
+    <line x1="${f.L}" x2="${f.W-f.R+10}" y1="${ty}" y2="${ty}" stroke="#1a7a52" stroke-width="4" stroke-dasharray="14 10"/>
+    <rect x="${f.W-f.R+14}" y="${ty-30}" width="${f.R-18}" height="60" rx="10" fill="#1a7a52"/><text x="${f.W-f.R/2+5}" y="${ty-6}" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">TARGET</text><text x="${f.W-f.R/2+5}" y="${ty+20}" fill="#fff" font-size="24" font-weight="900" text-anchor="middle">${FHS_TARGET}</text>
+    ${line}${dots}${f.days}</svg>`;
+}
+function cmpChart(pts){
+  const f = frame(pts), max = Math.max(3, ...pts.map(p => p.n)) + 1, base = f.H - f.B, y = n => f.T + (max - n) / max * (base - f.T);
+  const bw = (f.W - f.L - f.R) / pts.length * 0.62;
+  const tgt = OVERALL_TARGET / 1000;
+  const col = p => p.n === 0 ? "#2bb673" : p.v !== null && p.v > tgt ? "#e0474c" : "#f2a93b";
+  const bars = pts.map((p,i) => { const px = f.x(i), py = y(p.n);
+    return (p.n ? `<rect x="${px-bw/2}" y="${py}" width="${bw}" height="${base-py}" rx="6" fill="${col(p)}"/>` : `<rect x="${px-bw/2}" y="${base-6}" width="${bw}" height="6" rx="3" fill="#2bb673"/>`)
+      + `<text x="${px}" y="${(p.n ? py : base-6)-10}" fill="${col(p)}" font-size="24" font-weight="900" text-anchor="middle">${p.n}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${f.W} ${f.H}" preserveAspectRatio="xMidYMid meet"><line x1="${f.L}" x2="${f.W-f.R}" y1="${base}" y2="${base}" stroke="#9fb5aa" stroke-width="2"/>${bars}${f.days}</svg>`;
 }
 
 let M = null, rotating = false;

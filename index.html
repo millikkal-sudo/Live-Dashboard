@@ -150,7 +150,7 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 
 <section class="scene" data-sec="18" id="s3">
 <div class="fgrid">
-<div class="panel" id="pF"><div class="ptitle">😋 Food Happiness Score</div><div class="kpis" id="fhsKpis"></div><div class="chart" id="chartF"></div></div>
+<div class="panel" id="pF"><div class="ptitle">😋 FHS · delivered meals</div><div class="kpis" id="fhsKpis"></div><div class="chart" id="chartF"></div></div>
 <div class="panel" id="pC"><div class="ptitle">📦 Customer Complaints</div><div class="kpis" id="cmpKpis"></div><div class="chart" id="chartC"></div></div>
 </div>
 </section>
@@ -167,7 +167,7 @@ const FEED_ID = "1uhscb2tNjGrwlkFN3BfiN7QuonO2LgW_yg1ACQbVrco";
 const REFRESH_MIN = 5;
 const FHS_TARGET = 65;
 const OVERALL_TARGET = 25;
-const pct = (per100k, d = 4) => per100k ? (per100k / 1000).toFixed(d) : "0";
+const pct = (per100k, d = 3) => per100k ? (per100k / 1000).toFixed(d) : "0";
 
 const CATS = [
   { key:"quality",  name:"Quality",         emoji:"🍳", per:"meals",      target:3, cols:["quality","health","cold"], lead:"jaspal", hint:"Taste, cooking, freshness" },
@@ -235,8 +235,8 @@ function model(daily, fhs, cfg){
   const y = +today.slice(0,4), mo = +today.slice(5,7);
   const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   const day = +today.slice(8,10);
-  const rows = daily.map(r => ({ ...r, date: isoDate(r.date) })).filter(r => r.date && r.date.startsWith(month) && r.date < today && num(r.meals) > 0);
-  const meals = rows.reduce((a,r) => a + num(r.meals), 0);
+  const rows = daily.map(r => ({ ...r, date: isoDate(r.date) })).filter(r => r.date && r.date.startsWith(month) && r.date < today);
+  const meals = rows.reduce((a,r) => a + num(r.food_items), 0);
   const dels = rows.reduce((a,r) => a + num(r.deliveries), 0);
 
   const cats = CATS.map(c => {
@@ -248,7 +248,7 @@ function model(daily, fhs, cfg){
     return { ...c, count, rate, allowedSoFar, ratio, lv: level(ratio) };
   });
   const total = cats.reduce((a,c) => a + c.count, 0);
-  const totalRate = meals ? total / meals * 100000 : 0;
+  const totalRate = cats.reduce((a,c) => a + c.rate, 0);
   const totalRatio = totalRate / OVERALL_TARGET;
 
   const fr = fhs.map(r => ({ date: isoDate(r.date), a: num(r.awesome), b: num(r.bad), n: num(r.rated) })).filter(r => r.date);
@@ -257,10 +257,9 @@ function model(daily, fhs, cfg){
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
   const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
   const last14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = fr.find(x => x.date === d); last14.push({ d, v: r && r.n >= 20 ? (r.a - r.b) / r.n * 100 : null }); }
-  const allCols = CATS.flatMap(c => c.cols);
   const byDate = Object.fromEntries(daily.map(r => [isoDate(r.date), r]));
-  const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const ml = r ? num(r.meals) : 0;
-    cmp14.push({ d, v: ml ? allCols.reduce((a,c) => a + num(r[c]), 0) / ml * 100 : null }); }
+  const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const fi = r ? num(r.food_items) : 0, dl = r ? num(r.deliveries) : 0;
+    cmp14.push({ d, v: fi && dl ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0) / (c.per === "meals" ? fi : dl) * 100, 0) : null }); }
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
@@ -287,7 +286,7 @@ function render(m){
 
   const fl = fhsLevel(m.fhsMtd);
   $("heroFhs").className = "hero " + fl.cls;
-  $("heroFhs").innerHTML = `<div class="row"><div class="label">Food Happiness Score · ${m.monthName}</div><span class="pill">${fl.tag}</span></div>
+  $("heroFhs").innerHTML = `<div class="row"><div class="label">FHS · delivered meals · ${m.monthName}</div><span class="pill">${fl.tag}</span></div>
     <div class="row"><div class="big">${m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1)}<small>%</small></div><div class="tgt">Target<b>${FHS_TARGET}%</b></div></div>
     <div class="bar"><i style="width:${Math.min(100, (m.fhsMtd ?? 0) / 80 * 100)}%"></i><b style="left:${FHS_TARGET/80*100}%"></b></div>
     <div class="line">${fl.line} · higher is better</div>`;
@@ -296,7 +295,7 @@ function render(m){
   $("heroCmp").innerHTML = `<div class="row"><div class="label">Customer Complaints · ${m.monthName}</div><span class="pill">${tl.tag}</span></div>
     <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
     ${bar(m.totalRatio)}
-    <div class="line">${m.total} complaints on ${m.meals.toLocaleString()} meals · lower is better</div>`;
+    <div class="line">${m.total} complaints · ${m.meals.toLocaleString()} food items · ${m.dels.toLocaleString()} deliveries</div>`;
 
   $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}">
     <div class="name">${c.emoji} ${c.name}</div><div class="who">${c.hint}</div>

@@ -42,6 +42,7 @@ header .month{background:#ffffff22} header .month small{color:#d9f3e4} header .m
 
 main{position:relative;min-height:0}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s,transform .6s,visibility 0s .6s;display:flex;flex-direction:column;gap:22px}
+.uni iframe{flex:1;width:100%;border:0;border-radius:24px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.08)}
 .scene.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s,transform .6s}
 .stitle{display:flex;align-items:baseline;gap:24px}
 .stitle .disp{font-size:68px;white-space:nowrap}
@@ -174,6 +175,10 @@ header{position:relative}
 <div class="combo"><div class="hero" id="heroCmp"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" id="chartC"></div></div>
 </div>
 <div class="cats" id="cats"></div>
+</section>
+
+<section class="scene uni" data-sec="45" id="sUni">
+<iframe src="https://university.ai.calo.app/tv/xx525ra7zg" title="Calo University live" allow="autoplay; fullscreen"></iframe>
 </section>
 
 <section hidden id="s2">

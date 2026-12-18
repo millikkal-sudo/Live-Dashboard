@@ -131,6 +131,11 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 .combo .hero .tgt b{font-size:36px;display:inline;margin-left:8px}
 .combo .hero .line{display:none}
 .logi{display:flex;flex-direction:column;align-items:center;background:var(--ink-2);border-radius:16px;padding:6px 16px;font-size:20px;font-weight:700;color:var(--muted);line-height:1.2}.logi b{font-size:30px;color:#15803d}.logi.over b{color:#dc2626}.logi small{font-size:15px}
+.cat.shake{--c:var(--red);border-top-color:#dc2626;background:#fee2e2}
+.cat.shake .now,.cat.shake .fun{color:#dc2626!important}
+.logi.over{background:#fee2e2;color:#991b1b}
+.shake{animation:jerk 4s ease-in-out infinite}
+@keyframes jerk{0%,82%,100%{transform:none}84%{transform:translateX(-9px) rotate(-1.2deg)}86%{transform:translateX(9px) rotate(1.2deg)}88%{transform:translateX(-7px) rotate(-.8deg)}90%{transform:translateX(7px) rotate(.8deg)}92%{transform:translateX(-4px)}94%{transform:translateX(4px)}}
 .combo .hero .row{align-items:center}
 .combo .how{font-size:20px;padding:6px 14px}
 .combo .chart{flex:1;min-height:0}
@@ -196,7 +201,7 @@ header{position:relative}
 </main>
 
 <footer>
-<div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span></div>
+<div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span><span>🚚 <b>0.008%</b></span></div>
 <div class="dots" id="dots"></div>
 </footer>
 </div>
@@ -206,6 +211,7 @@ const FEED_ID = "1uhscb2tNjGrwlkFN3BfiN7QuonO2LgW_yg1ACQbVrco";
 const REFRESH_MIN = 5;
 const FHS_TARGET = 65;
 const LOGI_TARGET = 8;
+const SHAKE_AT = 0.5;
 const OVERALL_TARGET = 25;
 const pct = (per100k, d = 3) => per100k ? (per100k / 1000).toFixed(d) : "0";
 
@@ -285,7 +291,8 @@ function model(daily, fhs, cfg){
     return { ...c, count, rate, allowedSoFar, ratio, lv: level(ratio) };
   });
   const logiCount = rows.reduce((a,r) => a + num(r.logistics), 0);
-  const logiRate = meals ? logiCount / meals * 100000 : 0;
+  const deliveries = rows.reduce((a,r) => a + num(r.deliveries), 0);
+  const logiRate = deliveries ? logiCount / deliveries * 100000 : 0;
   const total = cats.reduce((a,c) => a + c.count, 0) + logiCount;
   const totalRate = cats.reduce((a,c) => a + c.rate, 0) + logiRate;
   const totalRatio = totalRate / OVERALL_TARGET;
@@ -332,17 +339,17 @@ function render(m){
   const tl = level(m.totalRatio);
   $("heroCmp").className = "hero " + tl.cls;
   $("heroCmp").innerHTML = `<div class="row"><div class="label">Customer Complaints · ${m.monthName}</div><span class="pill">${tl.tag}</span></div>
-    <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="logi ${m.logiRate > LOGI_TARGET ? "over" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
+    <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="logi ${m.logiRate / LOGI_TARGET >= SHAKE_AT ? "over shake" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
     ${bar(m.totalRatio)}
     <div class="line">${m.total} complaints · ${m.meals.toLocaleString()} food items</div>`;
 
-  $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}">
+  $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}${c.ratio >= SHAKE_AT ? " shake" : ""}">
     <div class="name">${c.emoji} ${c.name}<span class="lchip"><i style="background-image:url('${LEADS.find(L => L.key === c.lead).photo}')"></i>${LEADS.find(L => L.key === c.lead).name}</span></div><div class="who">${c.hint}</div>
-    <div><span class="pill">${c.lv.tag}</span></div>
+    <div><span class="pill">${c.ratio >= SHAKE_AT && !c.lv.k ? "WATCH OUT" : c.lv.tag}</span></div>
     <div class="now">${pct(c.rate)}<small>%</small></div>
     <div class="tg">Target <b>${pct(c.target, 3)}%</b></div>
     ${bar(c.ratio)}
-    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} · <span class="fun"${c.count && !c.lv.k ? ' style="color:#c2410c"' : ""}>${c.lv.fun}</span></div>
+    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} · <span class="fun"${c.count && !c.lv.k ? ' style="color:#c2410c"' : ""}>${c.ratio >= SHAKE_AT && !c.lv.k ? "Near the limit 🚨" : c.lv.fun}</span></div>
 </div>`).join("");
 
   $("leads").innerHTML = LEADS.map(L => {
@@ -425,7 +432,20 @@ const BUDDY_LINES = {
   1: ["Close to the limit 👀", "Careful today, team 🙏"],
   2: ["Help! We're over target 🚨", "Let's fix this today 🙏"],
 };
-let buddyIdx = 0;
+let buddyIdx = 0, AC = null;
+const audio = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} return AC; };
+["click","keydown","touchstart"].forEach(ev => addEventListener(ev, audio, { passive:true }));
+function tone(freq, start, dur, type, from){
+  const a = AC, o = a.createOscillator(), g = a.createGain(), t = a.currentTime + start;
+  o.type = type; o.frequency.setValueAtTime(from || freq, t); o.frequency.exponentialRampToValueAtTime(freq, t + dur * 0.6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function popSound(k){
+  const a = audio(); if (!a || a.state !== "running") return;
+  if (k >= 1) [0, .28, .56].forEach(t => tone(880, t, .22, "square", 660));
+  else { tone(700, 0, .18, "sine", 300); tone(1050, .14, .2, "sine", 600); }
+}
 function buddy(){
   if (!M) return;
   const L = LEADS[buddyIdx++ % LEADS.length];
@@ -442,6 +462,7 @@ function buddy(){
   img.src = L.photo;
   el.hidden = false;
   void el.offsetWidth; el.classList.add("go");
+  popSound(count && allowed && count / allowed >= SHAKE_AT ? 1 : 0);
 }
 
 function tickClock(){

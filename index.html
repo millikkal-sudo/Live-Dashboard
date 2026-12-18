@@ -130,6 +130,7 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 .combo .hero .big{font-size:64px}
 .combo .hero .tgt b{font-size:36px;display:inline;margin-left:8px}
 .combo .hero .line{display:none}
+.logi{display:flex;flex-direction:column;align-items:center;background:var(--ink-2);border-radius:16px;padding:6px 16px;font-size:20px;font-weight:700;color:var(--muted);line-height:1.2}.logi b{font-size:30px;color:#15803d}.logi.over b{color:#dc2626}.logi small{font-size:15px}
 .combo .hero .row{align-items:center}
 .combo .how{font-size:20px;padding:6px 14px}
 .combo .chart{flex:1;min-height:0}
@@ -169,7 +170,7 @@ header{position:relative}
 <main>
 <div class="loading" id="loading"><div class="disp">WARMING UP THE KITCHEN…</div><div class="sub" id="loadMsg">Loading this month's numbers</div></div>
 
-<section class="scene" data-sec="60" id="s1">
+<section class="scene" data-sec="120" id="s1">
 <div class="top">
 <div class="combo"><div class="hero" id="heroFhs"></div><div class="how">Each dot = <b>1 day's score</b> · 🟢 target hit · 🔴 missed</div><div class="chart" id="chartF"></div></div>
 <div class="combo"><div class="hero" id="heroCmp"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" id="chartC"></div></div>
@@ -204,6 +205,7 @@ header{position:relative}
 const FEED_ID = "1uhscb2tNjGrwlkFN3BfiN7QuonO2LgW_yg1ACQbVrco";
 const REFRESH_MIN = 5;
 const FHS_TARGET = 65;
+const LOGI_TARGET = 8;
 const OVERALL_TARGET = 25;
 const pct = (per100k, d = 3) => per100k ? (per100k / 1000).toFixed(d) : "0";
 
@@ -220,7 +222,7 @@ const LEADS = [
 
 const LEVELS = [
   { max:0,        cls:"s-ok",   emo:"✅", tag:"ON TARGET",  status:"Zero complaints",    fun:"Clean sheet 👏",        k:0 },
-  { max:0.9,      cls:"s-ok",   emo:"✅", tag:"ON TARGET",  status:"Under target",       fun:"Keep it up 👍",         k:0 },
+  { max:0.9,      cls:"s-ok",   emo:"✅", tag:"ON TARGET",  status:"Under target",       fun:"Every complaint hurts 😔", k:0 },
   { max:1.0,      cls:"s-warn", emo:"⚠️", tag:"AT RISK",    status:"Close to the limit", fun:"Careful now 👀",        k:1 },
   { max:Infinity, cls:"s-fire", emo:"🚨", tag:"OFF TARGET", status:"Over target",        fun:"Action needed today 🚨", k:2 },
 ];
@@ -282,8 +284,10 @@ function model(daily, fhs, cfg){
     const ratio = allowedSoFar ? count / allowedSoFar : 0;
     return { ...c, count, rate, allowedSoFar, ratio, lv: level(ratio) };
   });
-  const total = cats.reduce((a,c) => a + c.count, 0);
-  const totalRate = cats.reduce((a,c) => a + c.rate, 0);
+  const logiCount = rows.reduce((a,r) => a + num(r.logistics), 0);
+  const logiRate = meals ? logiCount / meals * 100000 : 0;
+  const total = cats.reduce((a,c) => a + c.count, 0) + logiCount;
+  const totalRate = cats.reduce((a,c) => a + c.rate, 0) + logiRate;
   const totalRatio = totalRate / OVERALL_TARGET;
 
   const fr = fhs.map(r => ({ date: isoDate(r.date), a: num(r.awesome), b: num(r.bad), n: num(r.rated) })).filter(r => r.date);
@@ -299,7 +303,7 @@ function model(daily, fhs, cfg){
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
   const monthName = new Date(today+"T00:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
-  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, last14, cmp14, fN, cfg };
+  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, last14, cmp14, fN, cfg, logiCount, logiRate };
 }
 
 function fhsLevel(v){
@@ -328,7 +332,7 @@ function render(m){
   const tl = level(m.totalRatio);
   $("heroCmp").className = "hero " + tl.cls;
   $("heroCmp").innerHTML = `<div class="row"><div class="label">Customer Complaints · ${m.monthName}</div><span class="pill">${tl.tag}</span></div>
-    <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
+    <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="logi ${m.logiRate > LOGI_TARGET ? "over" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
     ${bar(m.totalRatio)}
     <div class="line">${m.total} complaints · ${m.meals.toLocaleString()} food items</div>`;
 
@@ -338,7 +342,7 @@ function render(m){
     <div class="now">${pct(c.rate)}<small>%</small></div>
     <div class="tg">Target <b>${pct(c.target, 3)}%</b></div>
     ${bar(c.ratio)}
-    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} · <span class="fun">${c.lv.fun}</span></div>
+    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} · <span class="fun"${c.count && !c.lv.k ? ' style="color:#c2410c"' : ""}>${c.lv.fun}</span></div>
 </div>`).join("");
 
   $("leads").innerHTML = LEADS.map(L => {
@@ -416,7 +420,8 @@ async function load(){
   }
 }
 const BUDDY_LINES = {
-  0: ["My area is ON TARGET 😎", "Clean month so far 👏", "Keep it coming, team! 💪"],
+  clean: ["Zero complaints in my area 😎", "Clean month so far 👏", "Keep it at zero, team! 💪"],
+  0: ["We let customers down 😔", "Every complaint counts. Check twice 🙏", "Zero is our goal, team 💪"],
   1: ["Close to the limit 👀", "Careful today, team 🙏"],
   2: ["Help! We're over target 🚨", "Let's fix this today 🙏"],
 };
@@ -426,7 +431,7 @@ function buddy(){
   const L = LEADS[buddyIdx++ % LEADS.length];
   const mine = M.cats.filter(c => c.lead === L.key);
   const count = mine.reduce((a,c) => a + c.count, 0), allowed = mine.reduce((a,c) => a + c.allowedSoFar, 0);
-  const lv = level(allowed ? count / allowed : 0), lines = BUDDY_LINES[lv.k];
+  const lv = level(allowed ? count / allowed : 0), lines = BUDDY_LINES[count ? lv.k : "clean"];
   const el = $("buddy"), face = $("bFace");
   el.className = "buddy " + lv.cls;
   $("bInit").textContent = L.name[0];

@@ -184,7 +184,7 @@ header{position:relative}
 </section>
 
 <section class="scene uni" data-sec="15" id="sUni">
-<iframe src="https://university.ai.calo.app/tv/xx525ra7zg" title="Calo University live" allow="autoplay; fullscreen"></iframe>
+<iframe src="https://university.ai.calo.app/tv/2929c4kpzc" title="Calo University live" allow="autoplay; fullscreen"></iframe>
 </section>
 
 <section hidden id="s2">
@@ -441,10 +441,9 @@ function tone(freq, start, dur, type, from){
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
 }
-function popSound(k){
+function chime(){
   const a = audio(); if (!a || a.state !== "running") return;
-  if (k >= 1) [0, .28, .56].forEach(t => tone(880, t, .22, "square", 660));
-  else { tone(700, 0, .18, "sine", 300); tone(1050, .14, .2, "sine", 600); }
+  tone(1046, 0, .28, "sine"); tone(1568, .11, .45, "sine");
 }
 function buddy(){
   if (!M) return;
@@ -462,7 +461,6 @@ function buddy(){
   img.src = L.photo;
   el.hidden = false;
   void el.offsetWidth; el.classList.add("go");
-  popSound(count && allowed && count / allowed >= SHAKE_AT ? 1 : 0);
 }
 
 function tickClock(){
@@ -478,6 +476,7 @@ function rotate(){
     cur = (i + scenes.length) % scenes.length;
     scenes.forEach((s,j) => s.classList.toggle("on", j===cur));
     btns.forEach((b,j) => b.classList.toggle("on", j===cur));
+    if (timer) chime();
     clearTimeout(timer); timer = setTimeout(() => go(cur+1), scenes[cur].dataset.sec*1000);
   };
   btns.forEach((b,i) => b.addEventListener("click", () => go(i)));

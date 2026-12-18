@@ -134,8 +134,8 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 .cat.shake{--c:var(--red);border-top-color:#dc2626;background:#fee2e2}
 .cat.shake .now,.cat.shake .fun{color:#dc2626!important}
 .logi.over{background:#fee2e2;color:#991b1b}
-.shake{animation:jerk 4s ease-in-out infinite}
-@keyframes jerk{0%,82%,100%{transform:none}84%{transform:translateX(-9px) rotate(-1.2deg)}86%{transform:translateX(9px) rotate(1.2deg)}88%{transform:translateX(-7px) rotate(-.8deg)}90%{transform:translateX(7px) rotate(.8deg)}92%{transform:translateX(-4px)}94%{transform:translateX(4px)}}
+.shake.jerk{animation:jerk .9s ease-in-out}
+@keyframes jerk{0%,100%{transform:none}12%{transform:translateX(-9px) rotate(-1.2deg)}25%{transform:translateX(9px) rotate(1.2deg)}38%{transform:translateX(-7px) rotate(-.8deg)}51%{transform:translateX(7px) rotate(.8deg)}64%{transform:translateX(-4px)}77%{transform:translateX(4px)}}
 .combo .hero .row{align-items:center}
 .combo .how{font-size:20px;padding:6px 14px}
 .combo .chart{flex:1;min-height:0}
@@ -441,6 +441,17 @@ function tone(freq, start, dur, type, from){
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
 }
+function alarm(){
+  const a = audio(); if (!a || a.state !== "running") return;
+  [0, .3, .6].forEach(t => { tone(880, t, .14, "square"); tone(660, t + .15, .14, "square"); });
+}
+function shakeNow(){
+  if (!$("s1").classList.contains("on")) return;
+  const els = [...document.querySelectorAll(".shake")];
+  if (!els.length) return;
+  els.forEach(e => { e.classList.remove("jerk"); void e.offsetWidth; e.classList.add("jerk"); });
+  alarm();
+}
 function chime(){
   const a = audio(); if (!a || a.state !== "running") return;
   tone(1046, 0, .28, "sine"); tone(1568, .11, .45, "sine");
@@ -488,7 +499,7 @@ function fit(){ $("stage").style.setProperty("--s", Math.min(innerWidth/1920, in
 
 fit(); tickClock(); load();
 setInterval(tickClock, 15000);
-setInterval(buddy, 15000); setTimeout(buddy, 3000);
+setInterval(buddy, 15000); setInterval(shakeNow, 10000); setTimeout(buddy, 3000);
 setInterval(load, REFRESH_MIN * 60000);
 setInterval(() => location.reload(), 6 * 3600000);
 addEventListener("resize", fit);

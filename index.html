@@ -66,7 +66,7 @@ main{position:relative;min-height:0}
 .bar{position:relative;height:18px;background:var(--ink-3);border-radius:10px}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--c)}
 .bar b{position:absolute;top:-8px;bottom:-8px;width:4px;background:var(--cream);border-radius:2px}
-.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;flex:1;min-height:0}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;flex:1;min-height:0}
 .cat{background:var(--ink-2);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;border-top:8px solid var(--c)}
 .cat .name{font-family:var(--display);font-weight:900;font-size:28px;min-height:2.1em;display:flex;align-items:center;gap:10px;line-height:1.05}
 .cat .who{font-size:19px;color:var(--muted);font-weight:700;margin-top:-8px}
@@ -75,10 +75,10 @@ main{position:relative;min-height:0}
 .cat .tg{font-size:24px;font-weight:700;color:var(--muted)}
 .cat .tg b{color:var(--cream)}
 .cat .cnt{font-size:22px;font-weight:700}
-.cat .fun{margin-top:auto;font-size:22px;font-weight:800;color:var(--c)}
+.cat .fun{font-size:22px;font-weight:800;color:var(--c)}
 
 /* screen 2 */
-.leads{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1;min-height:0}
+.leads{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;flex:1;min-height:0}
 .lead{background:var(--ink-2);border-radius:32px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;position:relative}
 .photo{width:210px;height:210px;border-radius:50%;border:12px solid var(--c);background:var(--ink-3) center/cover no-repeat;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:100px;color:var(--c);position:relative}
 .badge{position:absolute;right:-14px;bottom:-6px;font-size:92px;line-height:1;filter:drop-shadow(0 6px 10px #0008)}
@@ -122,12 +122,43 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 .dots button:focus-visible,.fs:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .fs{all:unset;cursor:pointer;font-size:24px;color:var(--muted);border:2px solid var(--ink-3);border-radius:12px;padding:4px 12px;margin-left:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#s1{gap:18px}
+.top{flex:1;min-height:0}
+.combo{background:var(--ink-2);border-radius:26px;padding:18px 22px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.combo .hero{background:#fff;padding:14px 22px;gap:8px}
+.combo .hero .big{font-size:64px}
+.combo .hero .tgt b{font-size:36px;display:inline;margin-left:8px}
+.combo .hero .line{display:none}
+.combo .hero .row{align-items:center}
+.combo .how{font-size:20px;padding:6px 14px}
+.combo .chart{flex:1;min-height:0}
+.cats{flex:none;height:250px}
+.cat{padding:16px 20px;gap:8px}
+.cat .name{font-size:24px;min-height:0}
+.cat .who{display:none}
+.cat .now{font-size:42px}
+.cat .tg{font-size:20px}
+.cat .tg + .bar{margin-top:4px}
+.cat .cnt,.cat .fun{font-size:19px}
+.lchip{display:flex;align-items:center;gap:8px;font-family:var(--body);font-size:18px;font-weight:800;margin-left:auto;color:var(--muted)}
+.lchip i{width:34px;height:34px;border-radius:50%;background:var(--ink-3) center/cover no-repeat;border:3px solid var(--c);flex:none}
+header{position:relative}
+.buddy{position:absolute;left:740px;top:6px;height:124px;display:flex;align-items:center;gap:16px;pointer-events:none}
+.buddy.go{animation:hop 9s ease-in-out both}
+.buddy .face{width:96px;height:96px;border-radius:50%;background:#fff center/cover no-repeat;border:6px solid var(--c);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:44px;color:var(--c);position:relative;box-shadow:0 8px 18px #0004}
+.buddy.go .face{animation:bounce .6s ease-in-out 6 alternate}
+.buddy .face b{position:absolute;right:-12px;bottom:-8px;font-size:40px;line-height:1}
+.buddy .bubble{background:#fff;color:var(--cream);font-weight:800;font-size:24px;padding:10px 18px;border-radius:22px;position:relative;max-width:500px;box-sizing:border-box;line-height:1.15;box-shadow:0 8px 18px #0003}
+.buddy .bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+@keyframes hop{0%{opacity:0;transform:translateX(-160px) scale(.4)}10%{opacity:1;transform:translateX(0) scale(1)}88%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(120px) scale(.5)}}
+@keyframes bounce{from{transform:translateY(8px)}to{transform:translateY(-14px) rotate(-6deg)}}
 </style>
 </head>
 <body>
 <div id="stage">
 <header>
 <div class="logo"><div class="disp">WHAT'S <span>COOKING?</span></div><div class="live" id="live"><i></i>LIVE</div></div>
+<div class="buddy" id="buddy" hidden><div class="face" id="bFace"><span id="bInit"></span><b id="bBadge"></b></div><div class="bubble" id="bText"></div></div>
 <div class="hdr-right">
 <div class="month"><small id="monthLbl">MONTH</small><b id="monthDay">Day –</b><div class="mbar"><i id="monthBar" style="width:0"></i></div></div>
 <div class="clock" id="clock">--:--</div>
@@ -137,29 +168,29 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 <main>
 <div class="loading" id="loading"><div class="disp">WARMING UP THE KITCHEN…</div><div class="sub" id="loadMsg">Loading this month's numbers</div></div>
 
-<section class="scene" data-sec="20" id="s1">
+<section class="scene" data-sec="60" id="s1">
 <div class="top">
-<div class="hero" id="heroFhs"></div>
-<div class="hero" id="heroCmp"></div>
+<div class="combo"><div class="hero" id="heroFhs"></div><div class="how">Each dot = <b>1 day's score</b> · 🟢 target hit · 🔴 missed</div><div class="chart" id="chartF"></div></div>
+<div class="combo"><div class="hero" id="heroCmp"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" id="chartC"></div></div>
 </div>
 <div class="cats" id="cats"></div>
 </section>
 
-<section class="scene" data-sec="18" id="s2">
+<section hidden id="s2">
 <div class="stitle"><div class="disp">🎯 SECTION LEADS</div><div class="sub">Each area against this month's targets</div></div>
 <div class="leads" id="leads"></div>
 </section>
 
-<section class="scene" data-sec="18" id="s3">
+<section hidden id="s3">
 <div class="fgrid">
-<div class="panel" id="pF"><div class="ptitle">😋 FHS · delivered meals</div><div class="kpis" id="fhsKpis"></div><div class="how">Each dot = <b>1 day's score</b> · 🟢 target hit · 🔴 missed</div><div class="chart" id="chartF"></div></div>
-<div class="panel" id="pC"><div class="ptitle">📦 Customer Complaints</div><div class="kpis" id="cmpKpis"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" id="chartC"></div></div>
+<div class="panel" id="pF"><div class="ptitle">😋 FHS · delivered meals</div><div class="kpis" id="fhsKpis"></div><div class="how">Each dot = <b>1 day's score</b> · 🟢 target hit · 🔴 missed</div><div class="chart"></div></div>
+<div class="panel" id="pC"><div class="ptitle">📦 Customer Complaints</div><div class="kpis" id="cmpKpis"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" ></div></div>
 </div>
 </section>
 </main>
 
 <footer>
-<div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span><span>🚐 <b>0.008%</b></span></div>
+<div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span></div>
 <div class="dots" id="dots"></div>
 </footer>
 </div>
@@ -172,16 +203,14 @@ const OVERALL_TARGET = 25;
 const pct = (per100k, d = 3) => per100k ? (per100k / 1000).toFixed(d) : "0";
 
 const CATS = [
-  { key:"quality",  name:"Quality",         emoji:"🍳", per:"meals",      target:3, cols:["quality","health","cold"], lead:"jaspal", hint:"Taste, cooking, freshness" },
-  { key:"foreign",  name:"Foreign Objects", emoji:"🔍", per:"meals",      target:7, cols:["foreign"],  lead:"jaspal", hint:"Hair, stones, bones" },
-  { key:"dispatch", name:"Dispatch",        emoji:"📦", per:"meals",      target:5, cols:["dispatch"], lead:"aditya", hint:"Wrong or missing item" },
-  { key:"spilled",  name:"Spilled Liquids", emoji:"💦", per:"meals",      target:2, cols:["spilled"],  lead:"aditya", hint:"Sauce or soup leaks" },
-  { key:"logistics",name:"Logistics",       emoji:"🚐", per:"deliveries", target:8, cols:["logistics"],lead:"kaleem", hint:"Late, missed, wrong address" },
+  { key:"quality",  name:"Quality",         emoji:"🍳", target:3, cols:["quality","health","cold"], lead:"jaspal", hint:"Taste, cooking, freshness" },
+  { key:"foreign",  name:"Foreign Objects", emoji:"🔍", target:7, cols:["foreign"],  lead:"jaspal", hint:"Hair, stones, bones" },
+  { key:"dispatch", name:"Dispatch",        emoji:"📦", target:5, cols:["dispatch"], lead:"aditya", hint:"Wrong or missing item" },
+  { key:"spilled",  name:"Spilled Liquids", emoji:"💦", target:2, cols:["spilled"],  lead:"aditya", hint:"Sauce or soup leaks" },
 ];
 const LEADS = [
   { key:"jaspal", name:"Jaspal", photo:"https://avatars.slack-edge.com/2025-11-15/9916019348675_e2fa43824fc101ac6f7b_original.png", area:"Kitchen · Quality + Foreign Objects" },
   { key:"aditya", name:"Aditya", photo:"https://avatars.slack-edge.com/2026-07-23/11638189759623_a56a0db21c3d175d483e_original.png", area:"Dispatch · Dispatch + Spills" },
-  { key:"kaleem", name:"Kaleem", photo:"https://avatars.slack-edge.com/2024-02-04/6574936116310_dadb89bba238523c7b7f_original.jpg", area:"Logistics · Deliveries" },
 ];
 
 const LEVELS = [
@@ -239,11 +268,10 @@ function model(daily, fhs, cfg){
   const day = +today.slice(8,10);
   const rows = daily.map(r => ({ ...r, date: isoDate(r.date) })).filter(r => r.date && r.date.startsWith(month) && r.date < today);
   const meals = rows.reduce((a,r) => a + num(r.food_items), 0);
-  const dels = rows.reduce((a,r) => a + num(r.deliveries), 0);
 
   const cats = CATS.map(c => {
     const count = rows.reduce((a,r) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0);
-    const base = c.per === "meals" ? meals : dels;
+    const base = meals;
     const rate = base ? count / base * 100000 : 0;
     const allowedSoFar = c.target * base / 100000;
     const ratio = allowedSoFar ? count / allowedSoFar : 0;
@@ -260,13 +288,13 @@ function model(daily, fhs, cfg){
   const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
   const last14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = fr.find(x => x.date === d); last14.push({ d, v: r && r.n >= 20 ? (r.a - r.b) / r.n * 100 : null }); }
   const byDate = Object.fromEntries(daily.map(r => [isoDate(r.date), r]));
-  const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const fi = r ? num(r.food_items) : 0, dl = r ? num(r.deliveries) : 0;
-    cmp14.push({ d, n: r ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0) : 0, v: fi && dl ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0) / (c.per === "meals" ? fi : dl) * 100, 0) : null }); }
+  const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const fi = r ? num(r.food_items) : 0;
+    cmp14.push({ d, n: r ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0) : 0, v: fi ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0) / fi * 100 : null }); }
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
   const monthName = new Date(today+"T00:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
-  return { monthName, today, month, day, daysInMonth, meals, dels, cats, total, totalRate, totalRatio, fhsMtd, fhsY, last14, cmp14, fN, cfg };
+  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, last14, cmp14, fN, cfg };
 }
 
 function fhsLevel(v){
@@ -297,16 +325,16 @@ function render(m){
   $("heroCmp").innerHTML = `<div class="row"><div class="label">Customer Complaints · ${m.monthName}</div><span class="pill">${tl.tag}</span></div>
     <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
     ${bar(m.totalRatio)}
-    <div class="line">${m.total} complaints · ${m.meals.toLocaleString()} food items · ${m.dels.toLocaleString()} deliveries</div>`;
+    <div class="line">${m.total} complaints · ${m.meals.toLocaleString()} food items</div>`;
 
   $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}">
-    <div class="name">${c.emoji} ${c.name}</div><div class="who">${c.hint}</div>
+    <div class="name">${c.emoji} ${c.name}<span class="lchip"><i style="background-image:url('${LEADS.find(L => L.key === c.lead).photo}')"></i>${LEADS.find(L => L.key === c.lead).name}</span></div><div class="who">${c.hint}</div>
     <div><span class="pill">${c.lv.tag}</span></div>
     <div class="now">${pct(c.rate)}<small>%</small></div>
-    <div class="tg">Target <b>${pct(c.target, 3)}%</b>${c.per === "deliveries" ? " of deliveries" : ""}</div>
+    <div class="tg">Target <b>${pct(c.target, 3)}%</b></div>
     ${bar(c.ratio)}
-    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} this month</div>
-    <div class="fun">${c.lv.fun}</div></div>`).join("");
+    <div class="cnt">${c.count} complaint${c.count===1?"":"s"} · <span class="fun">${c.lv.fun}</span></div>
+</div>`).join("");
 
   $("leads").innerHTML = LEADS.map(L => {
     const mine = m.cats.filter(c => c.lead === L.key);
@@ -339,7 +367,7 @@ function render(m){
 
 const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 function frame(pts, R = 20){
-  const W = 900, H = 440, L = 30, T = 40, B = 60;
+  const W = 900, H = 300, L = 30, T = 40, B = 60;
   const x = i => L + (i + 0.5) * (W - L - R) / pts.length;
   const days = pts.map((p,i) => `<text x="${x(i)}" y="${H-32}" fill="#12261d" font-size="20" font-weight="800" text-anchor="middle">${+p.d.slice(8)}</text><text x="${x(i)}" y="${H-8}" fill="#5d7268" font-size="16" text-anchor="middle">${WD[new Date(p.d+"T00:00:00Z").getUTCDay()]}</text>`).join("");
   return { W, H, L, R, T, B, x, days };
@@ -382,6 +410,30 @@ async function load(){
     if (!M) $("loadMsg").textContent = "Can't reach the data yet: " + e.message;
   }
 }
+const BUDDY_LINES = {
+  0: ["My area is ON TARGET 😎", "Clean month so far 👏", "Keep it coming, team! 💪"],
+  1: ["Close to the limit 👀", "Careful today, team 🙏"],
+  2: ["Help! We're over target 🚨", "Let's fix this today 🙏"],
+};
+let buddyIdx = 0;
+function buddy(){
+  if (!M) return;
+  const L = LEADS[buddyIdx++ % LEADS.length];
+  const mine = M.cats.filter(c => c.lead === L.key);
+  const count = mine.reduce((a,c) => a + c.count, 0), allowed = mine.reduce((a,c) => a + c.allowedSoFar, 0);
+  const lv = level(allowed ? count / allowed : 0), lines = BUDDY_LINES[lv.k];
+  const el = $("buddy"), face = $("bFace");
+  el.className = "buddy " + lv.cls;
+  $("bInit").textContent = L.name[0];
+  $("bBadge").textContent = lv.emo;
+  $("bText").textContent = `${L.name}: ${lines[Math.floor(Math.random() * lines.length)]}`;
+  const img = new Image();
+  img.onload = () => { face.style.backgroundImage = `url("${img.src}")`; $("bInit").textContent = ""; };
+  img.src = L.photo;
+  el.hidden = false;
+  void el.offsetWidth; el.classList.add("go");
+}
+
 function tickClock(){
   $("clock").textContent = new Intl.DateTimeFormat("en-GB",{ timeZone:"Asia/Dubai", hour:"numeric", minute:"2-digit", hour12:true }).format(new Date()).toUpperCase();
 }
@@ -406,6 +458,7 @@ function fit(){ $("stage").style.setProperty("--s", Math.min(innerWidth/1920, in
 
 fit(); tickClock(); load();
 setInterval(tickClock, 15000);
+setInterval(buddy, 15000); setTimeout(buddy, 3000);
 setInterval(load, REFRESH_MIN * 60000);
 setInterval(() => location.reload(), 6 * 3600000);
 addEventListener("resize", fit);

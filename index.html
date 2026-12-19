@@ -159,6 +159,15 @@ header{position:relative}
 .buddy .bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
 @keyframes hop{0%{opacity:0;transform:translateX(-160px) scale(.4)}10%{opacity:1;transform:translateX(0) scale(1)}88%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(120px) scale(.5)}}
 @keyframes bounce{from{transform:translateY(8px)}to{transform:translateY(-14px) rotate(-6deg)}}
+.vo{position:absolute;inset:0;z-index:5;background:var(--band);color:#fff;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;padding:40px 80px;box-sizing:border-box}
+.vo[hidden]{display:none}
+.vo .vtag{font-size:30px;font-weight:800;letter-spacing:.16em;color:#bff0d2}
+.vo .vcap{font-family:var(--display);font-weight:900;font-size:110px;line-height:1.02}
+.vo .vval{font-size:56px;font-weight:800;line-height:1.15}
+.vo .pill{font-size:40px;padding:10px 30px;background:var(--c);color:#fff}
+.vo .vstep{display:flex;gap:14px}.vo .vstep i{width:22px;height:22px;border-radius:50%;background:#ffffff44}.vo .vstep i.on{background:#fff}
+.vchip{all:unset;cursor:pointer;font-size:22px;font-weight:800;border-radius:12px;padding:6px 14px;margin-right:12px;background:var(--ink-2);color:var(--lime)}
+.vchip.off{background:#fee2e2;color:#991b1b}
 </style>
 </head>
 <body>
@@ -173,6 +182,7 @@ header{position:relative}
 </header>
 
 <main>
+<div class="vo" id="vo" hidden><div class="vtag">🔊 SHIFT BRIEFING</div><div class="vcap" id="voCap"></div><div class="vval" id="voVal"></div><span class="pill" id="voTag" hidden></span><div class="vstep" id="voStep"></div></div>
 <div class="loading" id="loading"><div class="disp">WARMING UP THE KITCHEN…</div><div class="sub" id="loadMsg">Loading this month's numbers</div></div>
 
 <section class="scene" data-sec="30" id="s1">
@@ -202,7 +212,7 @@ header{position:relative}
 
 <footer>
 <div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span><span>🚚 <b>0.008%</b></span></div>
-<div class="dots" id="dots"></div>
+<div style="display:flex;align-items:center"><button class="vchip off" id="voChip">🔇 Tap to turn on voice</button><div class="dots" id="dots"></div></div>
 </footer>
 </div>
 
@@ -442,7 +452,7 @@ function tone(freq, start, dur, type, from){
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
 }
 function alarm(){
-  const a = audio(); if (!a || a.state !== "running") return;
+  const a = audio(); if (!a || a.state !== "running" || voiceBusy) return;
   [0, .3, .6].forEach(t => { tone(880, t, .14, "square"); tone(660, t + .15, .14, "square"); });
 }
 function shakeNow(){
@@ -453,7 +463,7 @@ function shakeNow(){
   alarm();
 }
 function chime(){
-  const a = audio(); if (!a || a.state !== "running") return;
+  const a = audio(); if (!a || a.state !== "running" || voiceBusy) return;
   tone(1046, 0, .28, "sine"); tone(1568, .11, .45, "sine");
 }
 function buddy(){
@@ -473,6 +483,103 @@ function buddy(){
   el.hidden = false;
   void el.offsetWidth; el.classList.add("go");
 }
+
+const VOICE_TIMES = "06:00, 06:50, 11:50, 16:00, 20:50";
+const TIPS = {
+  quality:  "Taste it, cook it right, and keep it fresh.",
+  foreign:  "Hairnet on, beard mask on, and check every tray for hair, stones and bones.",
+  dispatch: "Check every item against the sheet before you seal the bag.",
+  spilled:  "Close every lid tight and keep sauces standing up.",
+};
+let voiceBusy = false, voiceUtt = null, VOICE = null;
+const voiceDone = {};
+const fullyTts = () => typeof fully !== "undefined" && typeof fully.textToSpeech === "function";
+const voiceReady = () => fullyTts() || ("speechSynthesis" in window && (navigator.userActivation ? navigator.userActivation.hasBeenActive : true));
+const dubaiHM = () => new Intl.DateTimeFormat("en-GB",{ timeZone:"Asia/Dubai", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).format(new Date());
+const voiceTimes = () => (M?.cfg.voice_times || VOICE_TIMES).split(",").map(t => t.trim().replace(/^(\d):/, "0$1:")).filter(t => /^\d\d:\d\d$/.test(t)).sort();
+const words = list => list.length < 2 ? list.join("") : list.slice(0,-1).join(", ") + " and " + list.at(-1);
+function pickVoice(){
+  const v = window.speechSynthesis?.getVoices() || [];
+  VOICE = v.find(x => x.lang === "en-GB") || v.find(x => x.lang?.startsWith("en")) || null;
+}
+
+function briefing(m){
+  const h = +dubaiHM().slice(0,2);
+  const hi = h < 12 ? "Good morning, team." : h < 17 ? "Good afternoon, team." : "Good evening, team.";
+  const s = n => n === 1 ? "" : "s";
+  const p = [{ cap:"Our numbers", val:`${m.monthName} · FHS · Complaints · NCR`, say:`${hi} Here are our numbers for ${m.monthName}.` }];
+
+  p.push({ cap:"FHS = Food Happiness Score", val:"How happy customers are with our food", say:"F H S means Food Happiness Score. It shows how happy customers are with the food we make." });
+  if (m.fhsMtd !== null){
+    const fl = fhsLevel(m.fhsMtd), v = m.fhsMtd.toFixed(1), gap = (FHS_TARGET - m.fhsMtd).toFixed(1);
+    p.push({ cap:`FHS ${v}%`, val:`Target ${FHS_TARGET}% · higher is better`, tag:fl.tag, cls:fl.cls,
+      say: m.fhsMtd >= FHS_TARGET ? `This month we are at ${v} percent. The target is ${FHS_TARGET} percent. We are on target. Great job.`
+        : `This month we are at ${v} percent. The target is ${FHS_TARGET} percent. We are below target, ${gap} points to go. Cook every meal like it is for your family.` });
+  }
+
+  const kitchen = m.cats.reduce((a,c) => a + c.count, 0);
+  p.push({ cap:"Customer complaints", val:`${kitchen} this month · lower is better`, say:`Customer complaints. This month we have ${kitchen} complaint${s(kitchen)} from the kitchen and dispatch.` });
+  const over = m.cats.filter(c => c.lv.k === 2), risk = m.cats.filter(c => c.lv.k === 1), zero = m.cats.filter(c => !c.count);
+  over.forEach(c => p.push({ cap:`${c.emoji} ${c.name}`, val:`${c.count} complaint${s(c.count)} · ${pct(c.rate)}% · target ${pct(c.target,3)}%`, tag:"OFF TARGET", cls:"s-fire",
+    say:`${c.name}: ${c.count} complaint${s(c.count)}. We are over the target. ${TIPS[c.key]}` }));
+  risk.forEach(c => p.push({ cap:`${c.emoji} ${c.name}`, val:`${c.count} complaint${s(c.count)} · ${pct(c.rate)}% · target ${pct(c.target,3)}%`, tag:"AT RISK", cls:"s-warn",
+    say:`${c.name}: ${c.count} complaint${s(c.count)}. We are close to the limit. ${TIPS[c.key]}` }));
+  if (zero.length) p.push({ cap:"Zero complaints ✅", val:zero.map(c => `${c.emoji} ${c.name}`).join(" · "), tag:"ON TARGET", cls:"s-ok",
+    say:`Zero complaints for ${words(zero.map(c => c.name))}. Well done.` });
+  if (!over.length && !risk.length) p.push({ cap:"All on target ✅", val:"Keep it up", tag:"ON TARGET", cls:"s-ok", say:"Every complaint area is on target. Keep it up." });
+
+  p.push({ cap:"NCR = Non-Conformance Report", val:"Not to standard? Stop. Report it.", cls:"s-warn",
+    say:"N C R means Non-Conformance Report. When something is not to our standard, like the wrong temperature, a damaged item or an expired product, stop and tell your supervisor. Reporting a problem is a good thing." });
+  const ncr = m.cfg.ncr_month, ncrT = m.cfg.ncr_target;
+  if (ncr !== undefined && ncr !== "" && !isNaN(ncr)){
+    const n = +ncr, hasT = ncrT !== undefined && ncrT !== "" && !isNaN(ncrT), off = hasT && n > +ncrT;
+    p.push({ cap:`NCR: ${n} this month`, val: hasT ? `Target ${ncrT} or fewer` : "", tag: hasT ? (off ? "OFF TARGET" : "ON TARGET") : "", cls: off ? "s-fire" : "s-ok",
+      say:`This month we have ${n} N C R${s(n)}.` + (hasT ? ` The target is ${ncrT} or fewer. ${off ? "We are over the target." : "We are on target."}` : "") });
+  }
+  p.push({ cap:"Thank you, team 💚", val:"Hairnet on · gloves on · let's go", say:"Thank you, team. Hairnet on, gloves on. Let's have a great shift." });
+  return p;
+}
+
+function speak(parts){
+  if (voiceBusy || !parts.length) return;
+  voiceBusy = true;
+  $("vo").hidden = false;
+  window.speechSynthesis?.cancel();
+  let i = 0;
+  const next = () => {
+    if (i >= parts.length){ $("vo").hidden = true; voiceBusy = false; return; }
+    const part = parts[i++], est = part.say.split(/\s+/).length * 520 + 800;
+    $("vo").className = "vo " + (part.cls || "s-ok");
+    $("voCap").textContent = part.cap;
+    $("voVal").textContent = part.val;
+    $("voTag").hidden = !part.tag; $("voTag").textContent = part.tag || "";
+    $("voStep").innerHTML = parts.map((_,j) => `<i class="${j < i ? "on" : ""}"></i>`).join("");
+    let moved = false;
+    const go = () => { if (!moved){ moved = true; setTimeout(next, 600); } };
+    if (fullyTts()){ fully.textToSpeech(part.say); setTimeout(go, est); return; }
+    voiceUtt = new SpeechSynthesisUtterance(part.say);
+    voiceUtt.lang = "en-GB"; voiceUtt.rate = 0.85; if (VOICE) voiceUtt.voice = VOICE;
+    voiceUtt.onend = go; voiceUtt.onerror = go;
+    setTimeout(go, est * 1.6 + 3000);
+    speechSynthesis.speak(voiceUtt);
+  };
+  next();
+}
+const playBriefing = () => { if (M && voiceReady()) speak(briefing(M)); };
+
+function voiceTick(){
+  const ready = voiceReady(), times = voiceTimes(), now = dubaiHM();
+  const nextT = times.find(t => t > now) || times[0];
+  $("voChip").className = "vchip" + (ready ? "" : " off");
+  $("voChip").textContent = ready ? `🔊 Voice on · next ${nextT || "–"}` : "🔇 Tap to turn on voice";
+  if (!M || voiceBusy || !times.includes(now)) return;
+  const key = M.today + now;
+  if (voiceDone[key]) return;
+  voiceDone[key] = true;
+  playBriefing();
+}
+$("voChip").addEventListener("click", () => setTimeout(() => { voiceTick(); playBriefing(); }, 50));
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
 
 function tickClock(){
   $("clock").textContent = new Intl.DateTimeFormat("en-GB",{ timeZone:"Asia/Dubai", hour:"numeric", minute:"2-digit", hour12:true }).format(new Date()).toUpperCase();
@@ -501,7 +608,8 @@ fit(); tickClock(); load();
 setInterval(tickClock, 15000);
 setInterval(buddy, 15000); setInterval(shakeNow, 10000); setTimeout(buddy, 3000);
 setInterval(load, REFRESH_MIN * 60000);
-setInterval(() => location.reload(), 6 * 3600000);
+setInterval(() => { if (fullyTts() || !navigator.userActivation?.hasBeenActive) location.reload(); }, 6 * 3600000);
+setInterval(voiceTick, 20000); setTimeout(voiceTick, 1000);
 addEventListener("resize", fit);
 navigator.wakeLock?.request("screen").catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(() => {}); });

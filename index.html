@@ -212,7 +212,7 @@ header{position:relative}
 
 <footer>
 <div class="targets"><span class="t0" style="background:none;padding:0">🎯 TARGETS</span><span>FHS <b>65%</b></span><span>Complaints <b>0.025%</b></span><span>🍳 <b>0.003%</b></span><span>🔍 <b>0.007%</b></span><span>📦 <b>0.005%</b></span><span>💦 <b>0.002%</b></span><span>🚚 <b>0.008%</b></span></div>
-<div style="display:flex;align-items:center"><button class="vchip off" id="voChip">🔇 Tap to turn on voice</button><div class="dots" id="dots"></div></div>
+<div style="display:flex;align-items:center"><button class="vchip" id="voChip">🔊 Voice on</button><div class="dots" id="dots"></div></div>
 </footer>
 </div>
 
@@ -494,7 +494,8 @@ const TIPS = {
 let voiceBusy = false, voiceUtt = null, VOICE = null;
 const voiceDone = {};
 const fullyTts = () => typeof fully !== "undefined" && typeof fully.textToSpeech === "function";
-const voiceReady = () => fullyTts() || ("speechSynthesis" in window && (navigator.userActivation ? navigator.userActivation.hasBeenActive : true));
+const voiceReady = () => fullyTts() || "speechSynthesis" in window;
+let voiceBlocked = false;
 const dubaiHM = () => new Intl.DateTimeFormat("en-GB",{ timeZone:"Asia/Dubai", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).format(new Date());
 const voiceTimes = () => (M?.cfg.voice_times || VOICE_TIMES).split(",").map(t => t.trim().replace(/^(\d):/, "0$1:")).filter(t => /^\d\d:\d\d$/.test(t)).sort();
 const words = list => list.length < 2 ? list.join("") : list.slice(0,-1).join(", ") + " and " + list.at(-1);
@@ -559,7 +560,8 @@ function speak(parts){
     if (fullyTts()){ fully.textToSpeech(part.say); setTimeout(go, est); return; }
     voiceUtt = new SpeechSynthesisUtterance(part.say);
     voiceUtt.lang = "en-GB"; voiceUtt.rate = 0.85; if (VOICE) voiceUtt.voice = VOICE;
-    voiceUtt.onend = go; voiceUtt.onerror = go;
+    voiceUtt.onend = () => { voiceBlocked = false; go(); };
+    voiceUtt.onerror = e => { if (e.error === "not-allowed") voiceBlocked = true; go(); };
     setTimeout(go, est * 1.6 + 3000);
     speechSynthesis.speak(voiceUtt);
   };
@@ -570,8 +572,9 @@ const playBriefing = () => { if (M && voiceReady()) speak(briefing(M)); };
 function voiceTick(){
   const ready = voiceReady(), times = voiceTimes(), now = dubaiHM();
   const nextT = times.find(t => t > now) || times[0];
-  $("voChip").className = "vchip" + (ready ? "" : " off");
-  $("voChip").textContent = ready ? `🔊 Voice on · next ${nextT || "–"}` : "🔇 Tap to turn on voice";
+  const ok = ready && !voiceBlocked;
+  $("voChip").className = "vchip" + (ok ? "" : " off");
+  $("voChip").textContent = ok ? `🔊 Voice on · next ${nextT || "–"}` : "🔇 Browser is blocking sound";
   if (!M || voiceBusy || !times.includes(now)) return;
   const key = M.today + now;
   if (voiceDone[key]) return;
@@ -608,7 +611,7 @@ fit(); tickClock(); load();
 setInterval(tickClock, 15000);
 setInterval(buddy, 15000); setInterval(shakeNow, 10000); setTimeout(buddy, 3000);
 setInterval(load, REFRESH_MIN * 60000);
-setInterval(() => { if (fullyTts() || !navigator.userActivation?.hasBeenActive) location.reload(); }, 6 * 3600000);
+setInterval(() => location.reload(), 6 * 3600000);
 setInterval(voiceTick, 20000); setTimeout(voiceTick, 1000);
 addEventListener("resize", fit);
 navigator.wakeLock?.request("screen").catch(() => {});

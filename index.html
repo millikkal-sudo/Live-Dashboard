@@ -56,13 +56,6 @@ main{position:relative;min-height:0}
 
 /* screen 1 */
 .top{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.hero{background:var(--ink-2);border-radius:26px;padding:24px 32px;display:flex;flex-direction:column;gap:14px;border-left:12px solid var(--c)}
-.hero .row{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
-.hero .big{font-family:var(--display);font-weight:900;font-size:88px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
-.hero .big small{font-size:36px;color:var(--muted)}
-.hero .tgt{text-align:right;font-size:24px;color:var(--muted);font-weight:700}
-.hero .tgt b{display:block;font-family:var(--display);font-weight:900;font-size:44px;color:var(--cream)}
-.hero .line{font-size:26px;font-weight:700;color:var(--muted)}
 .pill{display:inline-block;font-size:20px;font-weight:800;letter-spacing:.08em;padding:6px 14px;border-radius:999px;background:var(--c);color:var(--ink)}
 .bar{position:relative;height:18px;background:var(--ink-3);border-radius:10px}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--c)}
@@ -125,20 +118,22 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #s1{gap:18px}
 .top{flex:1;min-height:0}
-.combo{background:var(--ink-2);border-radius:26px;padding:18px 22px;display:flex;flex-direction:column;gap:10px;min-height:0}
-.combo .hero{background:#fff;padding:14px 22px;gap:8px}
-.combo .hero .big{font-size:64px}
-.combo .hero .tgt b{font-size:36px;display:inline;margin-left:8px}
-.combo .hero .line{display:none}
+.combo{background:var(--ink-2);border-radius:26px;padding:16px 22px 20px;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .logi{display:flex;flex-direction:column;align-items:center;background:var(--ink-2);border-radius:16px;padding:6px 16px;font-size:20px;font-weight:700;color:var(--muted);line-height:1.2}.logi b{font-size:30px;color:#15803d}.logi.over b{color:#dc2626}.logi small{font-size:15px}
 .cat.shake{--c:var(--red);border-top-color:#dc2626;background:#fee2e2}
 .cat.shake .now,.cat.shake .fun{color:#dc2626!important}
 .logi.over{background:#fee2e2;color:#991b1b}
 .shake.jerk{animation:jerk .9s ease-in-out}
 @keyframes jerk{0%,100%{transform:none}12%{transform:translateX(-9px) rotate(-1.2deg)}25%{transform:translateX(9px) rotate(1.2deg)}38%{transform:translateX(-7px) rotate(-.8deg)}51%{transform:translateX(7px) rotate(.8deg)}64%{transform:translateX(-4px)}77%{transform:translateX(4px)}}
-.combo .hero .row{align-items:center}
-.combo .how{font-size:20px;padding:6px 14px}
-.combo .chart{flex:1;min-height:0}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}
+.shead .label{font-size:27px;letter-spacing:.06em;color:var(--cream)}
+.shead .hint{font-size:22px;font-weight:700;color:var(--muted)}
+.score{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto;align-content:center;column-gap:20px;row-gap:4px;background:#fff;border-radius:20px;border-left:16px solid var(--c);padding:8px 14px 8px 22px}
+.score .when{grid-column:1/3;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.score .val{grid-column:1;font-family:var(--display);font-weight:900;font-size:136px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.score .val small{font-size:64px}
+.score .goal{grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--band);color:#fff;border-radius:18px;font-size:28px;font-weight:800;line-height:1.1;letter-spacing:.14em}
+.score .goal b{font-family:var(--display);font-weight:900;font-size:84px;line-height:1.05;letter-spacing:0;font-variant-numeric:tabular-nums}
 .cats{flex:none;height:250px}
 .cat{padding:16px 20px;gap:8px}
 .cat .name{font-size:24px;min-height:0}
@@ -187,8 +182,8 @@ header{position:relative}
 
 <section class="scene" data-sec="30" id="s1">
 <div class="top">
-<div class="combo"><div class="hero" id="heroFhs"></div><div class="how">Each dot = <b>1 day's score</b> · 🟢 target hit · 🔴 missed</div><div class="chart" id="chartF"></div></div>
-<div class="combo"><div class="hero" id="heroCmp"></div><div class="how">Each bar = <b>complaints in 1 day</b> · 🟢 zero · 🟠 OK · 🔴 too many</div><div class="chart" id="chartC"></div></div>
+<div class="combo" id="heroFhs"></div>
+<div class="combo" id="heroCmp"></div>
 </div>
 <div class="cats" id="cats"></div>
 </section>
@@ -312,15 +307,17 @@ function model(daily, fhs, cfg){
   const sum = (arr,k) => arr.reduce((s,r) => s + r[k], 0);
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
   const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
-  const last14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = fr.find(x => x.date === d); last14.push({ d, v: r && r.n >= 20 ? (r.a - r.b) / r.n * 100 : null }); }
-  const byDate = Object.fromEntries(daily.map(r => [isoDate(r.date), r]));
-  const cmp14 = []; for (let i = 14; i >= 1; i--){ const d = addDays(today, -i); const r = byDate[d]; const fi = r ? num(r.food_items) : 0;
-    cmp14.push({ d, n: r ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0) : 0, v: fi ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(r[col]), 0), 0) / fi * 100 : null }); }
-  const yRow = fr.find(r => r.date === addDays(today,-1));
+  const yesterday = addDays(today,-1);
+  const yDay = daily.find(r => isoDate(r.date) === yesterday);
+  const yMeals = num(yDay?.food_items), yDeliveries = num(yDay?.deliveries);
+  const yRate = yMeals && yDeliveries
+    ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(yDay[col]), 0), 0) / yMeals * 100000 + num(yDay.logistics) / yDeliveries * 100000
+    : null;
+  const yRow = fr.find(r => r.date === yesterday);
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
   const monthName = new Date(today+"T00:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
-  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, last14, cmp14, fN, cfg, logiCount, logiRate };
+  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, yesterday, yRate, fN, cfg, logiCount, logiRate };
 }
 
 function fhsLevel(v){
@@ -328,6 +325,10 @@ function fhsLevel(v){
   if (v >= FHS_TARGET) return { cls:"s-ok", tag:"ON TARGET", line:"Customers love it 😋" };
   if (v >= FHS_TARGET - 5) return { cls:"s-warn", tag:"BELOW TARGET", line:`${(FHS_TARGET - v).toFixed(1)} points to go 💪` };
   return { cls:"s-fire", tag:"OFF TARGET", line:`${(FHS_TARGET - v).toFixed(1)} points to go` };
+}
+
+function score(when, lv, value, target){
+  return `<div class="score ${lv.cls}"><div class="when">${when}<span class="pill">${lv.tag}</span></div><div class="val">${value === null ? "–" : value + "<small>%</small>"}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
 }
 
 function bar(ratio){
@@ -341,17 +342,17 @@ function render(m){
   $("monthBar").style.width = `${m.day/m.daysInMonth*100}%`;
 
   const fl = fhsLevel(m.fhsMtd);
-  $("heroFhs").className = "hero " + fl.cls;
-  $("heroFhs").innerHTML = `<div class="row"><div class="label">FHS · delivered meals · ${m.monthName}</div><span class="pill">${fl.tag}</span></div>
-    <div class="row"><div class="big">${m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1)}<small>%</small></div><div class="tgt">Target<b>${FHS_TARGET}%</b></div></div>
-    <div class="bar"><i style="width:${Math.min(100, (m.fhsMtd ?? 0) / 80 * 100)}%"></i><b style="left:${FHS_TARGET/80*100}%"></b></div>
-    <div class="line">${fl.line} · higher is better</div>`;
+  const yDate = new Date(m.yesterday+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"});
+  const yWhen = `Yesterday · ${yDate}`, mWhen = `${m.monthName} so far`;
+  const fixed = (v, f) => v === null ? null : f(v);
+  $("heroFhs").innerHTML = `<div class="shead"><div class="label">😋 FHS · delivered meals</div><span class="hint">higher is better ⬆️</span></div>`
+    + score(yWhen, fhsLevel(m.fhsY), fixed(m.fhsY, v => v.toFixed(1)), FHS_TARGET)
+    + score(mWhen, fl, fixed(m.fhsMtd, v => v.toFixed(1)), FHS_TARGET);
   const tl = level(m.totalRatio);
-  $("heroCmp").className = "hero " + tl.cls;
-  $("heroCmp").innerHTML = `<div class="row"><div class="label">Customer Complaints · ${m.monthName}</div><span class="pill">${tl.tag}</span></div>
-    <div class="row"><div class="big">${pct(m.totalRate)}<small>%</small></div><div class="logi ${m.logiRate / LOGI_TARGET >= SHAKE_AT ? "over shake" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><div class="tgt">Target<b>${pct(OVERALL_TARGET, 3)}%</b></div></div>
-    ${bar(m.totalRatio)}
-    <div class="line">${m.total} complaints · ${m.meals.toLocaleString()} food items</div>`;
+  const yl = m.yRate === null ? { cls:"s-warn", tag:"WAITING" } : level(m.yRate / OVERALL_TARGET);
+  $("heroCmp").innerHTML = `<div class="shead"><div class="label">📦 Customer complaints</div><div class="logi ${m.logiRate / LOGI_TARGET >= SHAKE_AT ? "over shake" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><span class="hint">lower is better ⬇️</span></div>`
+    + score(yWhen, yl, fixed(m.yRate, v => pct(v)), pct(OVERALL_TARGET, 3))
+    + score(mWhen, tl, pct(m.totalRate), pct(OVERALL_TARGET, 3));
 
   $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}${c.ratio >= SHAKE_AT ? " shake" : ""}">
     <div class="name">${c.emoji} ${c.name}<span class="lchip"><i style="background-image:url('${LEADS.find(L => L.key === c.lead).photo}')"></i>${LEADS.find(L => L.key === c.lead).name}</span></div><div class="who">${c.hint}</div>
@@ -386,39 +387,6 @@ function render(m){
   $("fhsKpis").innerHTML = kpis(m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1) + "%", FHS_TARGET + "%", fl.tag, "higher is better ⬆️");
   $("pC").className = "panel " + tl.cls;
   $("cmpKpis").innerHTML = kpis(pct(m.totalRate) + "%", pct(OVERALL_TARGET, 3) + "%", tl.tag, "lower is better ⬇️");
-  $("chartF").innerHTML = fhsChart(m.last14);
-  $("chartC").innerHTML = cmpChart(m.cmp14);
-
-}
-
-const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-function frame(pts, R = 20){
-  const W = 900, H = 300, L = 30, T = 40, B = 60;
-  const x = i => L + (i + 0.5) * (W - L - R) / pts.length;
-  const days = pts.map((p,i) => `<text x="${x(i)}" y="${H-32}" fill="#12261d" font-size="20" font-weight="800" text-anchor="middle">${+p.d.slice(8)}</text><text x="${x(i)}" y="${H-8}" fill="#5d7268" font-size="16" text-anchor="middle">${WD[new Date(p.d+"T00:00:00Z").getUTCDay()]}</text>`).join("");
-  return { W, H, L, R, T, B, x, days };
-}
-function fhsChart(pts){
-  const f = frame(pts, 110), min = 35, max = 90, y = v => f.T + (max - v) / (max - min) * (f.H - f.T - f.B);
-  const ok = pts.map((p,i) => p.v === null ? null : [f.x(i), y(Math.max(min, Math.min(max, p.v))), p.v]).filter(Boolean);
-  const col = v => v >= FHS_TARGET ? "#2bb673" : "#e0474c";
-  const line = `<path d="${ok.map((p,i) => `${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}" fill="none" stroke="#9fb5aa" stroke-width="3"/>`;
-  const dots = ok.map(([px,py,v]) => `<circle cx="${px}" cy="${py}" r="20" fill="${col(v)}"/><text x="${px}" y="${py+7}" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${Math.round(v)}</text>`).join("");
-  const ty = y(FHS_TARGET);
-  return `<svg viewBox="0 0 ${f.W} ${f.H}" preserveAspectRatio="xMidYMid meet">
-    <line x1="${f.L}" x2="${f.W-f.R+10}" y1="${ty}" y2="${ty}" stroke="#1a7a52" stroke-width="4" stroke-dasharray="14 10"/>
-    <rect x="${f.W-f.R+14}" y="${ty-30}" width="${f.R-18}" height="60" rx="10" fill="#1a7a52"/><text x="${f.W-f.R/2+5}" y="${ty-6}" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">TARGET</text><text x="${f.W-f.R/2+5}" y="${ty+20}" fill="#fff" font-size="24" font-weight="900" text-anchor="middle">${FHS_TARGET}</text>
-    ${line}${dots}${f.days}</svg>`;
-}
-function cmpChart(pts){
-  const f = frame(pts), max = Math.max(3, ...pts.map(p => p.n)) + 1, base = f.H - f.B, y = n => f.T + (max - n) / max * (base - f.T);
-  const bw = (f.W - f.L - f.R) / pts.length * 0.62;
-  const tgt = OVERALL_TARGET / 1000;
-  const col = p => p.n === 0 ? "#2bb673" : p.v !== null && p.v > tgt ? "#e0474c" : "#f2a93b";
-  const bars = pts.map((p,i) => { const px = f.x(i), py = y(p.n);
-    return (p.n ? `<rect x="${px-bw/2}" y="${py}" width="${bw}" height="${base-py}" rx="6" fill="${col(p)}"/>` : `<rect x="${px-bw/2}" y="${base-6}" width="${bw}" height="6" rx="3" fill="#2bb673"/>`)
-      + `<text x="${px}" y="${(p.n ? py : base-6)-10}" fill="${col(p)}" font-size="24" font-weight="900" text-anchor="middle">${p.n}</text>`; }).join("");
-  return `<svg viewBox="0 0 ${f.W} ${f.H}" preserveAspectRatio="xMidYMid meet"><line x1="${f.L}" x2="${f.W-f.R}" y1="${base}" y2="${base}" stroke="#9fb5aa" stroke-width="2"/>${bars}${f.days}</svg>`;
 }
 
 let M = null, rotating = false;

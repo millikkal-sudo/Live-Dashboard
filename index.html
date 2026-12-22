@@ -128,12 +128,13 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 .shead{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}
 .shead .label{font-size:27px;letter-spacing:.06em;color:var(--cream)}
 .shead .hint{font-size:22px;font-weight:700;color:var(--muted)}
-.score{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto;align-content:center;column-gap:20px;row-gap:4px;background:#fff;border-radius:20px;border-left:16px solid var(--c);padding:8px 14px 8px 22px}
-.score .when{grid-column:1/3;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.score .val{grid-column:1;font-family:var(--display);font-weight:900;font-size:136px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
-.score .val small{font-size:64px}
-.score .goal{grid-column:2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--band);color:#fff;border-radius:18px;font-size:28px;font-weight:800;line-height:1.1;letter-spacing:.14em}
-.score .goal b{font-family:var(--display);font-weight:900;font-size:84px;line-height:1.05;letter-spacing:0;font-variant-numeric:tabular-nums}
+.score{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;border-radius:20px;border-left:16px solid var(--c);padding:12px 18px}
+.score .when{display:flex;align-items:center;gap:18px;font-size:34px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.score .when .pill{font-size:28px;padding:7px 20px}
+.score .val{font-family:var(--display);font-weight:900;font-size:200px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.score .val small{font-size:90px}
+.score .goal{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:34px;background:var(--band);color:#fff;border-radius:18px;font-size:52px;font-weight:800;letter-spacing:.14em}
+.score .goal b{font-family:var(--display);font-weight:900;font-size:124px;line-height:1.1;letter-spacing:0;font-variant-numeric:tabular-nums}
 .cats{flex:none;height:250px}
 .cat{padding:16px 20px;gap:8px}
 .cat .name{font-size:24px;min-height:0}
@@ -307,17 +308,11 @@ function model(daily, fhs, cfg){
   const sum = (arr,k) => arr.reduce((s,r) => s + r[k], 0);
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
   const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
-  const yesterday = addDays(today,-1);
-  const yDay = daily.find(r => isoDate(r.date) === yesterday);
-  const yMeals = num(yDay?.food_items), yDeliveries = num(yDay?.deliveries);
-  const yRate = yMeals && yDeliveries
-    ? CATS.reduce((a,c) => a + c.cols.reduce((s,col) => s + num(yDay[col]), 0), 0) / yMeals * 100000 + num(yDay.logistics) / yDeliveries * 100000
-    : null;
-  const yRow = fr.find(r => r.date === yesterday);
+  const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
   const monthName = new Date(today+"T00:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
-  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, yesterday, yRate, fN, cfg, logiCount, logiRate };
+  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, fN, cfg, logiCount, logiRate };
 }
 
 function fhsLevel(v){
@@ -328,7 +323,7 @@ function fhsLevel(v){
 }
 
 function score(when, lv, value, target){
-  return `<div class="score ${lv.cls}"><div class="when">${when}<span class="pill">${lv.tag}</span></div><div class="val">${value === null ? "–" : value + "<small>%</small>"}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
+  return `<div class="score ${lv.cls}"><div class="when">${when}<span class="pill">${lv.tag}</span></div><div class="val">${value}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
 }
 
 function bar(ratio){
@@ -342,17 +337,12 @@ function render(m){
   $("monthBar").style.width = `${m.day/m.daysInMonth*100}%`;
 
   const fl = fhsLevel(m.fhsMtd);
-  const yDate = new Date(m.yesterday+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"});
-  const yWhen = `Yesterday · ${yDate}`, mWhen = `${m.monthName} so far`;
-  const fixed = (v, f) => v === null ? null : f(v);
+  const when = `${m.monthName} so far`;
   $("heroFhs").innerHTML = `<div class="shead"><div class="label">😋 FHS · delivered meals</div><span class="hint">higher is better ⬆️</span></div>`
-    + score(yWhen, fhsLevel(m.fhsY), fixed(m.fhsY, v => v.toFixed(1)), FHS_TARGET)
-    + score(mWhen, fl, fixed(m.fhsMtd, v => v.toFixed(1)), FHS_TARGET);
+    + score(when, fl, m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1) + "<small>%</small>", FHS_TARGET);
   const tl = level(m.totalRatio);
-  const yl = m.yRate === null ? { cls:"s-warn", tag:"WAITING" } : level(m.yRate / OVERALL_TARGET);
   $("heroCmp").innerHTML = `<div class="shead"><div class="label">📦 Customer complaints</div><div class="logi ${m.logiRate / LOGI_TARGET >= SHAKE_AT ? "over shake" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><span class="hint">lower is better ⬇️</span></div>`
-    + score(yWhen, yl, fixed(m.yRate, v => pct(v)), pct(OVERALL_TARGET, 3))
-    + score(mWhen, tl, pct(m.totalRate), pct(OVERALL_TARGET, 3));
+    + score(when, tl, pct(m.totalRate) + "<small>%</small>", pct(OVERALL_TARGET, 3));
 
   $("cats").innerHTML = m.cats.map(c => `<div class="cat ${c.lv.cls}${c.ratio >= SHAKE_AT ? " shake" : ""}">
     <div class="name">${c.emoji} ${c.name}<span class="lchip"><i style="background-image:url('${LEADS.find(L => L.key === c.lead).photo}')"></i>${LEADS.find(L => L.key === c.lead).name}</span></div><div class="who">${c.hint}</div>

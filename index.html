@@ -400,7 +400,7 @@ const BUDDY_LINES = {
   1: ["Close to the limit 👀", "Careful today, team 🙏"],
   2: ["Help! We're over target 🚨", "Let's fix this today 🙏"],
 };
-let buddyIdx = 0, AC = null;
+let buddyIdx = 0, AC = null, lastAlarm = 0;
 const audio = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} return AC; };
 ["click","keydown","touchstart"].forEach(ev => addEventListener(ev, audio, { passive:true }));
 function tone(freq, start, dur, type, from){
@@ -410,7 +410,8 @@ function tone(freq, start, dur, type, from){
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
 }
 function alarm(){
-  const a = audio(); if (!a || a.state !== "running" || voiceBusy) return;
+  const a = audio(); if (!a || a.state !== "running" || voiceBusy || Date.now() - lastAlarm < 120000) return;
+  lastAlarm = Date.now();
   [0, .3, .6].forEach(t => { tone(880, t, .14, "square"); tone(660, t + .15, .14, "square"); });
 }
 function shakeNow(){

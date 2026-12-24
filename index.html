@@ -215,6 +215,7 @@ header{position:relative}
 <script>
 const FEED_ID = "1uhscb2tNjGrwlkFN3BfiN7QuonO2LgW_yg1ACQbVrco";
 const REFRESH_MIN = 5;
+const HEARTBEAT_URL = "https://hdcsahlkcqzwgdtlwgar.supabase.co/functions/v1/tv-heartbeat";
 const FHS_TARGET = 65;
 const LOGI_TARGET = 8;
 const SHAKE_AT = 0.5;
@@ -573,6 +574,10 @@ setInterval(load, REFRESH_MIN * 60000);
 setInterval(() => location.reload(), 6 * 3600000);
 setInterval(voiceTick, 20000); setTimeout(voiceTick, 1000);
 addEventListener("resize", fit);
+if (new URLSearchParams(location.search).get("tv") === "1"){
+  const ping = () => document.hidden || fetch(HEARTBEAT_URL, { method:"POST", mode:"no-cors" }).catch(() => {});
+  ping(); setInterval(ping, 60000);
+}
 navigator.wakeLock?.request("screen").catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(() => {}); });
 </script>

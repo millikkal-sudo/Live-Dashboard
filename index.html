@@ -574,8 +574,9 @@ setInterval(load, REFRESH_MIN * 60000);
 setInterval(() => location.reload(), 6 * 3600000);
 setInterval(voiceTick, 20000); setTimeout(voiceTick, 1000);
 addEventListener("resize", fit);
-if (new URLSearchParams(location.search).get("tv") === "1"){
-  const ping = () => document.hidden || fetch(HEARTBEAT_URL, { method:"POST", mode:"no-cors" }).catch(() => {});
+const tv = new URLSearchParams(location.search).get("tv");
+if (tv === "1" || tv === "2"){
+  const ping = () => document.hidden || fetch(`${HEARTBEAT_URL}?tv=${tv}`, { method:"POST", mode:"no-cors" }).catch(() => {});
   ping(); setInterval(ping, 60000);
 }
 navigator.wakeLock?.request("screen").catch(() => {});

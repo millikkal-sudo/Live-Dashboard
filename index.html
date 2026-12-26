@@ -133,6 +133,11 @@ footer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px;b
 .score .when .pill{font-size:28px;padding:7px 20px}
 .score .val{font-family:var(--display);font-weight:900;font-size:200px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
 .score .val small{font-size:90px}
+.score .pair{display:flex;justify-content:center;gap:56px;align-self:stretch}
+.score .pair div{text-align:center}
+.score .pair span{display:block;font-size:32px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.score .pair .val{font-size:150px}
+.score .pair .val small{font-size:70px}
 .score .goal{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:34px;background:var(--band);color:#fff;border-radius:18px;font-size:52px;font-weight:800;letter-spacing:.14em}
 .score .goal b{font-family:var(--display);font-weight:900;font-size:124px;line-height:1.1;letter-spacing:0;font-variant-numeric:tabular-nums}
 .cats{flex:none;height:250px}
@@ -308,12 +313,15 @@ function model(daily, fhs, cfg){
   const fm = fr.filter(r => r.date.startsWith(month) && r.date < today);
   const sum = (arr,k) => arr.reduce((s,r) => s + r[k], 0);
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
-  const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
+  const asOf = isoDate(cfg.fhs_as_of);
+  const dash = asOf?.startsWith(month) && num(cfg.fhs_month) && num(cfg.fhs_week)
+    ? { month: num(cfg.fhs_month), week: num(cfg.fhs_week), asOf, weekFrom: addDays(asOf, -new Date(asOf).getUTCDay()) } : null;
+  const fhsMtd = dash ? dash.month : fN ? (fA - fB) / fN * 100 : null;
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
   const monthName = new Date(today+"T00:00:00Z").toLocaleString("en-GB",{month:"long",timeZone:"UTC"});
-  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, fN, cfg, logiCount, logiRate };
+  return { monthName, today, month, day, daysInMonth, meals, cats, total, totalRate, totalRatio, fhsMtd, fhsY, fN, dash, cfg, logiCount, logiRate };
 }
 
 function fhsLevel(v){
@@ -325,6 +333,14 @@ function fhsLevel(v){
 
 function score(when, lv, value, target){
   return `<div class="score ${lv.cls}"><div class="when">${when}<span class="pill">${lv.tag}</span></div><div class="val">${value}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
+}
+
+const shortDay = iso => new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+
+function dashScore(m, target){
+  const col = (label, v) => `<div class="${fhsLevel(v).cls}"><span>${label}</span><div class="val">${v.toFixed(2)}<small>%</small></div></div>`;
+  const { week, weekFrom, asOf } = m.dash;
+  return `<div class="score ${fhsLevel(week).cls}"><div class="when">Metabase · as of ${shortDay(asOf)}</div><div class="pair">${col(m.monthName, m.fhsMtd)}${col(`Week ${shortDay(weekFrom)} – ${shortDay(addDays(weekFrom,6))}`, week)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
 }
 
 function bar(ratio){
@@ -340,7 +356,7 @@ function render(m){
   const fl = fhsLevel(m.fhsMtd);
   const when = `${m.monthName} so far`;
   $("heroFhs").innerHTML = `<div class="shead"><div class="label">😋 FHS · delivered meals</div><span class="hint">higher is better ⬆️</span></div>`
-    + score(when, fl, m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1) + "<small>%</small>", FHS_TARGET);
+    + (m.dash ? dashScore(m, FHS_TARGET) : score(when, fl, m.fhsMtd === null ? "–" : m.fhsMtd.toFixed(1) + "<small>%</small>", FHS_TARGET));
   const tl = level(m.totalRatio);
   $("heroCmp").innerHTML = `<div class="shead"><div class="label">📦 Customer complaints</div><div class="logi ${m.logiRate / LOGI_TARGET >= SHAKE_AT ? "over shake" : ""}">🚚 Logistics <b>${pct(m.logiRate)}%</b><small>target ${pct(LOGI_TARGET, 3)}%</small></div><span class="hint">lower is better ⬇️</span></div>`
     + score(when, tl, pct(m.totalRate) + "<small>%</small>", pct(OVERALL_TARGET, 3));

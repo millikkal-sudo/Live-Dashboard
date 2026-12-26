@@ -315,8 +315,8 @@ function model(daily, fhs, cfg){
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
   const asOf = isoDate(cfg.fhs_as_of);
   const dash = asOf?.startsWith(month) && num(cfg.fhs_week)
-    ? { week: num(cfg.fhs_week), weekFrom: addDays(asOf, -new Date(asOf).getUTCDay()) } : null;
-  const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
+    ? { month: num(cfg.fhs_month), week: num(cfg.fhs_week), weekFrom: addDays(asOf, -new Date(asOf).getUTCDay()) } : null;
+  const fhsMtd = dash?.month || (fN ? (fA - fB) / fN * 100 : null);
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
@@ -341,7 +341,7 @@ function dashScore(m, target){
   const col = (label, v, digits) => `<div class="${fhsLevel(v).cls}"><span>${label}</span><div class="val">${v === null ? "–" : v.toFixed(digits) + "<small>%</small>"}</div></div>`;
   const { week, weekFrom } = m.dash, weekTo = addDays(weekFrom,6);
   const range = weekTo.slice(5,7) === weekFrom.slice(5,7) ? `${+weekFrom.slice(8)}–${shortDay(weekTo)}` : `${shortDay(weekFrom)} – ${shortDay(weekTo)}`;
-  return `<div class="score ${fhsLevel(week).cls}"><div class="pair">${col(`${m.monthName} so far`, m.fhsMtd, 1)}${col(`Week ${range}`, week, 2)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
+  return `<div class="score ${fhsLevel(week).cls}"><div class="pair">${col(`${m.monthName} so far`, m.fhsMtd, m.dash.month ? 2 : 1)}${col(`Week ${range}`, week, 2)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
 }
 
 function bar(ratio){

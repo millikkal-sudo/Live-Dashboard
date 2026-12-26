@@ -314,9 +314,9 @@ function model(daily, fhs, cfg){
   const sum = (arr,k) => arr.reduce((s,r) => s + r[k], 0);
   const fA = sum(fm,"a"), fB = sum(fm,"b"), fN = sum(fm,"n");
   const asOf = isoDate(cfg.fhs_as_of);
-  const dash = asOf?.startsWith(month) && num(cfg.fhs_month) && num(cfg.fhs_week)
-    ? { month: num(cfg.fhs_month), week: num(cfg.fhs_week), asOf, weekFrom: addDays(asOf, -new Date(asOf).getUTCDay()) } : null;
-  const fhsMtd = dash ? dash.month : fN ? (fA - fB) / fN * 100 : null;
+  const dash = asOf?.startsWith(month) && num(cfg.fhs_week)
+    ? { week: num(cfg.fhs_week), weekFrom: addDays(asOf, -new Date(asOf).getUTCDay()) } : null;
+  const fhsMtd = fN ? (fA - fB) / fN * 100 : null;
   const yRow = fr.find(r => r.date === addDays(today,-1));
   const fhsY = yRow && yRow.n ? (yRow.a - yRow.b) / yRow.n * 100 : null;
 
@@ -338,9 +338,10 @@ function score(when, lv, value, target){
 const shortDay = iso => new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
 
 function dashScore(m, target){
-  const col = (label, v) => `<div class="${fhsLevel(v).cls}"><span>${label}</span><div class="val">${v.toFixed(2)}<small>%</small></div></div>`;
-  const { week, weekFrom, asOf } = m.dash;
-  return `<div class="score ${fhsLevel(week).cls}"><div class="when">Metabase · as of ${shortDay(asOf)}</div><div class="pair">${col(m.monthName, m.fhsMtd)}${col(`Week from ${shortDay(weekFrom)}`, week)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
+  const col = (label, v, digits) => `<div class="${fhsLevel(v).cls}"><span>${label}</span><div class="val">${v === null ? "–" : v.toFixed(digits) + "<small>%</small>"}</div></div>`;
+  const { week, weekFrom } = m.dash, weekTo = addDays(weekFrom,6);
+  const range = weekTo.slice(5,7) === weekFrom.slice(5,7) ? `${+weekFrom.slice(8)}–${shortDay(weekTo)}` : `${shortDay(weekFrom)} – ${shortDay(weekTo)}`;
+  return `<div class="score ${fhsLevel(week).cls}"><div class="pair">${col(`${m.monthName} so far`, m.fhsMtd, 1)}${col(`Week ${range}`, week, 2)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
 }
 
 function bar(ratio){

@@ -571,7 +571,6 @@ fit(); tickClock(); load();
 setInterval(tickClock, 15000);
 setInterval(buddy, 15000); setInterval(shakeNow, 10000); setTimeout(buddy, 3000);
 setInterval(load, REFRESH_MIN * 60000);
-setInterval(() => location.reload(), 6 * 3600000);
 setInterval(voiceTick, 20000); setTimeout(voiceTick, 1000);
 addEventListener("resize", fit);
 const tv = new URLSearchParams(location.search).get("tv");

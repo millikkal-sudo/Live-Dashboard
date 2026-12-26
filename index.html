@@ -340,7 +340,7 @@ const shortDay = iso => new Date(iso).toLocaleDateString("en-GB",{day:"numeric",
 function dashScore(m, target){
   const col = (label, v) => `<div class="${fhsLevel(v).cls}"><span>${label}</span><div class="val">${v.toFixed(2)}<small>%</small></div></div>`;
   const { week, weekFrom, asOf } = m.dash;
-  return `<div class="score ${fhsLevel(week).cls}"><div class="when">Metabase · as of ${shortDay(asOf)}</div><div class="pair">${col(m.monthName, m.fhsMtd)}${col(`Week ${shortDay(weekFrom)} – ${shortDay(addDays(weekFrom,6))}`, week)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
+  return `<div class="score ${fhsLevel(week).cls}"><div class="when">Metabase · as of ${shortDay(asOf)}</div><div class="pair">${col(m.monthName, m.fhsMtd)}${col(`Week from ${shortDay(weekFrom)}`, week)}</div><div class="goal">TARGET<b>${target}%</b></div></div>`;
 }
 
 function bar(ratio){
